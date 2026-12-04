@@ -135,8 +135,8 @@ component ShelfBox {
     property <length> rim: Shelf.rim * root.k * root.tall / Shelf.case-height();
     property <length> spine-end: root.spine * root.k;
     property <length> edge-start: root.width - root.edge * root.k;
-    property <length> front-start: max(root.spine-end + 1px, root.rim);
-    property <length> front-end: min(root.edge-start - 1px, root.width - root.rim);
+    property <length> front-start: root.spine-end + root.rim;
+    property <length> front-end: root.edge-start - root.rim;
     property <image> art: root.selected && root.stage.width > 1 ? root.stage : root.tile.art;
 
     animate lifted {
@@ -213,7 +213,7 @@ component ShelfBox {
         background: #00000059;
     }
 
-    if root.front-end - root.front-start > 1px: Cover {
+    Cover {
         x: root.front-start;
         y: root.rim;
         width: root.front-end - root.front-start;
@@ -366,6 +366,8 @@ export component Layout {
                 - 3 * parent.spacing;
         }
 
+        // The facts as one line that wraps: the parts' `Facts` elides each fact in a column this
+        // narrow.
         facts := HorizontalLayout {
             spacing: 9 * root.u;
 
