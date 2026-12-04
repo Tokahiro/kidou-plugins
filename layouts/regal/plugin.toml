@@ -1,7 +1,7 @@
 id = "regal"
 name = "Regal"
 badge = "REGAL"
-version = "1.0.0"
+version = "1.0.1"
 author = "Kidō"
 category = "layout"
 api = "3.1.0"
