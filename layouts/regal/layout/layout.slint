@@ -1,8 +1,10 @@
 // Startseite Regal as a layout plugin: the games stand as boxes on a glass shelf board along the
-// bottom. The focused game's box stands in the middle, turned to the front a little, its cover in
-// a glass case with the case's spine at its left; the games either side stand narrower, and slide
-// through the middle as the focus moves, so the focus never travels across the screen. The
-// kicker, the title and the facts stand at the top left, Home's capsules under them.
+// bottom. The focused game's box stands in the middle, turned to the front, its cover in a glass
+// case with the case's spine at its left; the games either side stand smaller and half turned to
+// the middle, each overlapping the next one out, and slide through the middle as the focus moves,
+// so the focus never travels across the screen. A box turns as it slides: its front narrows, and
+// its spine or its case's open edge widens. The kicker, the title and the facts stand at the top
+// left, Home's capsules under them.
 
 import {
     LayoutCardSize, LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone,
@@ -11,12 +13,6 @@ import {
 import {
     Cover, CoverShadow, EmptyCard, Glass, HeroTitle, Kicker, Ring, RingStyle,
 } from "kidou-layout-parts-3.slint";
-
-// The look of this round of renders: 0 the side games' spines, 1 their covers half turned to the
-// middle, 2 their cases flat on the board.
-global Look {
-    out property <int> variant: 2;
-}
 
 // The shelf's sizes in canvas px, times the Kartengröße's `scale`.
 global Shelf {
@@ -27,6 +23,16 @@ global Shelf {
     out property <float> rim: 8;
     out property <float> radius: 26;
     out property <float> spine: 24;
+    // A side box, turned to the middle: its front, its spine at the left or its case's open edge
+    // at the right, its height and its corners.
+    out property <float> side-front: 144;
+    out property <float> side-face: 48;
+    out property <float> side-height: 432;
+    out property <float> side-radius: 14;
+    // The room between the focused box and the first side box, and how far each side box
+    // overlaps the next one out.
+    out property <float> first-gap: 32;
+    out property <float> overlap: 72;
     // The board's height, and how far into its top the boxes stand.
     out property <float> board: 24;
     out property <float> sink: 8;
@@ -45,80 +51,52 @@ global Shelf {
     public pure function case-height() -> float {
         return self.cover-height + 2 * self.rim;
     }
-
-    // A side game's box of the look `look`: its front, its spine or its edge, its height and
-    // its corners.
-    pure function side-front(look: int) -> float {
-        return look == 0 ? 0 : look == 1 ? 144 : 232;
+    public pure function focus-width() -> float {
+        return self.case-width() + self.spine;
     }
-    pure function side-face(look: int) -> float {
-        return look == 0 ? 56 : look == 1 ? 48 : 0;
+    pure function side-width() -> float {
+        return self.side-front + self.side-face;
     }
-    pure function side-height(look: int) -> float {
-        return look == 0 ? 440 : look == 1 ? 432 : 336;
+    pure function first() -> float {
+        return self.focus-width() / 2 + self.first-gap + self.side-width() / 2;
     }
-    pure function side-corner(look: int) -> float {
-        return look == 0 ? 6 : look == 1 ? 14 : 18;
-    }
-    // The room between the focused box and the first side box, and between two side boxes:
-    // negative where they overlap.
-    pure function first-gap(look: int) -> float {
-        return look == 0 ? 6 : look == 1 ? 32 : 24;
-    }
-    pure function gap(look: int) -> float {
-        return look == 0 ? 6 : look == 1 ? -72 : 24;
-    }
-
-    public pure function focus-width(look: int) -> float {
-        return self.case-width() + (look == 2 ? 0 : self.spine);
-    }
-    pure function side-width(look: int) -> float {
-        return self.side-front(look) + self.side-face(look);
-    }
-    pure function first(look: int) -> float {
-        return self.focus-width(look) / 2 + self.first-gap(look) + self.side-width(look) / 2;
-    }
-    pure function pitch(look: int) -> float {
-        return self.side-width(look) + self.gap(look);
+    pure function pitch() -> float {
+        return self.side-width() - self.overlap;
     }
 
     // A box `turn` of the way from the focused box to a side box, on the right side or the left.
-    public pure function front(look: int, turn: float) -> float {
-        return self.mix(self.case-width(), self.side-front(look), turn);
+    public pure function front(turn: float) -> float {
+        return self.mix(self.case-width(), self.side-front, turn);
     }
-    public pure function spine-face(look: int, turn: float, right: bool) -> float {
-        return look == 2 ? 0 : self.mix(self.spine, look == 1 && right ? 0 : self.side-face(look),
-            turn);
+    public pure function spine-face(turn: float, right: bool) -> float {
+        return self.mix(self.spine, right ? 0 : self.side-face, turn);
     }
-    // A case's open edge, which a box turned to the left shows at its right.
-    public pure function edge-face(look: int, turn: float, right: bool) -> float {
-        return look == 1 && right ? self.side-face(look) * turn : 0;
+    public pure function edge-face(turn: float, right: bool) -> float {
+        return right ? self.side-face * turn : 0;
     }
-    public pure function height(look: int, turn: float) -> float {
-        return self.mix(self.case-height(), self.side-height(look), turn);
+    public pure function height(turn: float) -> float {
+        return self.mix(self.case-height(), self.side-height, turn);
     }
-    public pure function corner(look: int, turn: float) -> float {
-        return self.mix(self.radius, self.side-corner(look), turn);
+    public pure function corner(turn: float) -> float {
+        return self.mix(self.radius, self.side-radius, turn);
     }
 
     // The distance of a box `far` places out from the shelf's middle.
-    public pure function middle(look: int, far: float) -> float {
-        return far <= 1 ? far * self.first(look) : self.first(look) + (far - 1) * self.pitch(look);
+    public pure function middle(far: float) -> float {
+        return far <= 1 ? far * self.first() : self.first() + (far - 1) * self.pitch();
     }
 
     // The whole places either side in `reach` from the middle to the content's edge.
-    public pure function shown(look: int, reach: float) -> int {
-        return max(1, floor(1 + (reach - self.first(look) - self.side-width(look) / 2)
-            / self.pitch(look)));
+    public pure function shown(reach: float) -> int {
+        return max(1, floor(1 + (reach - self.first() - self.side-width() / 2) / self.pitch()));
     }
 
-    // How much the front and the spine are shaded: a face turned away, and a box farther out.
-    public pure function front-shade(look: int, far: float, turn: float) -> float {
-        return look == 0 ? 0.55 * turn : min(0.55, 0.14 * far);
+    // How much a box `far` places out is shaded: its front, and its spine, which faces away.
+    public pure function front-shade(far: float) -> float {
+        return min(0.55, 0.14 * far);
     }
-    public pure function spine-shade(look: int, far: float, turn: float) -> float {
-        return look == 0 ? self.mix(0.35, 0.15, turn) + min(0.3, 0.03 * max(0, far - 1))
-            : min(0.7, 0.35 + 0.08 * far);
+    public pure function spine-shade(far: float) -> float {
+        return min(0.7, 0.35 + 0.08 * far);
     }
 }
 
@@ -127,7 +105,6 @@ global Shelf {
 component ShelfBox {
     in property <LayoutTheme> theme;
     in property <LayoutTile> tile;
-    in property <int> look;
     in property <float> offset;
     // The whole places either side, past which a box fades out.
     in property <int> shown;
@@ -145,15 +122,15 @@ component ShelfBox {
     property <float> far: abs(root.offset);
     property <float> turn: min(root.far, 1);
     property <bool> right: root.offset > 0;
-    property <float> front: Shelf.front(root.look, root.turn);
-    property <float> spine: Shelf.spine-face(root.look, root.turn, root.right);
-    property <float> edge: Shelf.edge-face(root.look, root.turn, root.right);
-    property <float> tall: Shelf.height(root.look, root.turn);
+    property <float> front: Shelf.front(root.turn);
+    property <float> spine: Shelf.spine-face(root.turn, root.right);
+    property <float> edge: Shelf.edge-face(root.turn, root.right);
+    property <float> tall: Shelf.height(root.turn);
     property <float> wide: root.front + root.spine + root.edge;
     property <float> leaving: clamp(root.shown + 1 - root.far, 0, 1);
     property <length> lifted: root.focused ? root.theme.focus-lift-cover : 0;
     property <length> lift: root.theme.reduced-motion ? 0 : root.lifted;
-    property <length> radius: Shelf.corner(root.look, root.turn) * root.k;
+    property <length> radius: Shelf.corner(root.turn) * root.k;
     // The case's rim, and the faces inside it: the spine, the front and the open edge.
     property <length> rim: Shelf.rim * root.k * root.tall / Shelf.case-height();
     property <length> spine-end: root.spine * root.k;
@@ -169,7 +146,7 @@ component ShelfBox {
 
     visible: root.leaving > 0;
     opacity: root.leaving;
-    x: root.centre + ((root.right ? 1 : -1) * Shelf.middle(root.look, root.far) - root.wide / 2)
+    x: root.centre + ((root.right ? 1 : -1) * Shelf.middle(root.far) - root.wide / 2)
         * root.k;
     y: root.feet - root.tall * root.k + root.lift;
     width: root.wide * root.k;
@@ -203,11 +180,11 @@ component ShelfBox {
         border-radius: root.radius;
     }
 
-    // The spine: a slice of the cover's art, in the shade of its turn.
+    // The spine: a slice of the cover's art, in shade.
     if root.spine-end > root.rim + 2px: Rectangle {
         x: root.rim;
         y: root.rim;
-        width: root.spine-end - root.rim - clamp(root.rim - root.front * root.k / 4, 2px, root.rim);
+        width: root.spine-end - root.rim - 2px;
         height: parent.height - 2 * root.rim;
         border-radius: 3 * root.u;
         clip: true;
@@ -222,7 +199,7 @@ component ShelfBox {
         }
 
         Rectangle {
-            background: #000000.with-alpha(Shelf.spine-shade(root.look, root.far, root.turn));
+            background: #000000.with-alpha(Shelf.spine-shade(root.far));
         }
     }
 
@@ -260,7 +237,7 @@ component ShelfBox {
 
         Rectangle {
             border-radius: parent.radius;
-            background: #000000.with-alpha(Shelf.front-shade(root.look, root.far, root.turn));
+            background: #000000.with-alpha(Shelf.front-shade(root.far));
         }
     }
 
@@ -283,9 +260,9 @@ export component Layout {
     out property <length> actions-y: words.y + words.height + 14 * root.u;
     // The focused box at rest.
     out property <LayoutPlace> focused-place: {
-        x: (root.width - Shelf.focus-width(root.look) * root.k) / 2,
+        x: (root.width - Shelf.focus-width() * root.k) / 2,
         y: root.feet - Shelf.case-height() * root.k,
-        width: Shelf.focus-width(root.look) * root.k,
+        width: Shelf.focus-width() * root.k,
         height: Shelf.case-height() * root.k,
         radius: Shelf.radius * root.k,
     };
@@ -294,7 +271,6 @@ export component Layout {
 
     property <length> u: root.theme.unit;
     property <length> t: root.u * root.theme.text-scale;
-    property <int> look: Look.variant;
     property <float> scale: Shelf.scale(root.theme.cards);
     property <length> k: root.u * root.scale;
     property <bool> in-row: root.zone == LayoutZone.row;
@@ -304,7 +280,7 @@ export component Layout {
     property <length> board-top: root.height - root.theme.safe-lift
         - (124 + Shelf.board) * root.u;
     property <length> feet: root.board-top + Shelf.sink * root.u;
-    property <int> shown: Shelf.shown(root.look,
+    property <int> shown: Shelf.shown(
         (root.width / 2 - max(root.theme.content-left, root.theme.content-right)) / root.k);
 
     Glass {
@@ -346,7 +322,6 @@ export component Layout {
             z: -abs(index - parent.scroll);
             theme: root.theme;
             tile: tile;
-            look: root.look;
             offset: index - parent.scroll;
             shown: root.shown;
             selected: index == root.focused;
@@ -370,7 +345,7 @@ export component Layout {
         visible: root.hero.shown;
         x: root.theme.content-left;
         y: root.theme.under-switcher;
-        width: min(640 * root.u, (root.width - Shelf.focus-width(root.look) * root.k) / 2
+        width: min(640 * root.u, (root.width - Shelf.focus-width() * root.k) / 2
             - root.theme.content-left - 40 * root.u);
         height: self.preferred-height;
         spacing: 14 * root.u;
@@ -386,7 +361,7 @@ export component Layout {
             text: root.hero.title;
             logo: root.hero.logo;
             size: 80 * root.u;
-            room: root.feet - Shelf.height(root.look, 1) * root.k - 24 * root.u - parent.y
+            room: root.feet - Shelf.side-height * root.k - 24 * root.u - parent.y
                 - kicker.preferred-height - facts.preferred-height - root.actions-height
                 - 3 * parent.spacing;
         }
