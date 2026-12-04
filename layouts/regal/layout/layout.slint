@@ -74,8 +74,8 @@ global Shelf {
     public pure function edge-face(turn: float, right: bool) -> float {
         return right ? self.side-face * turn : 0;
     }
-    public pure function height(turn: float) -> float {
-        return self.mix(self.case-height(), self.side-height, turn);
+    public pure function height(turn: float, side: float) -> float {
+        return self.mix(self.case-height(), side, turn);
     }
     public pure function corner(turn: float) -> float {
         return self.mix(self.radius, self.side-radius, turn);
@@ -116,6 +116,8 @@ component ShelfBox {
     in property <length> centre;
     in property <length> feet;
     in property <float> scale;
+    // A side box's height, Shelf's or lower.
+    in property <float> side-height;
 
     property <length> u: root.theme.unit;
     property <length> k: root.u * root.scale;
@@ -125,7 +127,7 @@ component ShelfBox {
     property <float> front: Shelf.front(root.turn);
     property <float> spine: Shelf.spine-face(root.turn, root.right);
     property <float> edge: Shelf.edge-face(root.turn, root.right);
-    property <float> tall: Shelf.height(root.turn);
+    property <float> tall: Shelf.height(root.turn, root.side-height);
     property <float> wide: root.front + root.spine + root.edge;
     property <float> leaving: clamp(root.shown + 1 - root.far, 0, 1);
     property <length> lifted: root.focused ? root.theme.focus-lift-cover : 0;
@@ -280,6 +282,11 @@ export component Layout {
     property <length> board-top: root.height - root.theme.safe-lift
         - (124 + Shelf.board) * root.u;
     property <length> feet: root.board-top + Shelf.sink * root.u;
+    // The side boxes are shorter where the words reach further down than their room, at a large
+    // Textgröße: their tops stay 24 under Home's capsules.
+    property <float> side-height: !root.hero.shown ? Shelf.side-height
+        : min(Shelf.side-height,
+            (root.feet - root.actions-y - root.actions-height - 24 * root.u) / root.k);
     property <int> shown: Shelf.shown(
         (root.width / 2 - max(root.theme.content-left, root.theme.content-right)) / root.k);
 
@@ -330,6 +337,7 @@ export component Layout {
             centre: parent.width / 2;
             feet: root.feet;
             scale: root.scale;
+            side-height: root.side-height;
 
             TouchArea {
                 clicked => {
@@ -355,7 +363,7 @@ export component Layout {
             text: root.hero.kicker;
         }
 
-        // Its room ends 24 over the first side box, Home's capsules under the facts.
+        // Its room ends 24 over a side box of Shelf's height, Home's capsules under the facts.
         HeroTitle {
             theme: root.theme;
             text: root.hero.title;
