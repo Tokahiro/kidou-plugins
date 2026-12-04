@@ -20,7 +20,7 @@ A plugin with code runs in a sandbox and reaches only what its manifest asks for
 ### Home Layouts
 
 A Home layout draws Kidō's first page, Startseite.
-The pack **Alle Startseiten** installs all five at once.
+The pack **Alle Startseiten** installs Mondlicht, Traumbild, Prozession, Schattenspiel and Schrein at once.
 
 <table>
   <tr>
@@ -53,7 +53,11 @@ The pack **Alle Startseiten** installs all five at once.
       <b>Schrein</b> · <a href="layouts/shrine">source</a><br>
       The pages in a rail at the left, with group tabs.
     </td>
-    <td></td>
+    <td>
+      <img src="layouts/regal/home.png" alt="The layout Regal"><br>
+      <b>Regal</b> · <a href="layouts/regal">source</a><br>
+      The games as boxes on a glass shelf, the selected one turned to the front.
+    </td>
   </tr>
 </table>
 

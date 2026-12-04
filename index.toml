@@ -61,6 +61,12 @@ package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/package
 sha256 = "169c81c7daf7815184c9d68869d242bde001e6cde6ed4e550b83e18d60346897"
 
 [[plugin]]
+id = "regal"
+name = "Regal"
+category = "layout"
+about = "Home layout: the games as boxes on a glass shelf, the selected one turned to the front"
+
+[[plugin]]
 id = "pcgamingwiki"
 name = "PCGamingWiki"
 category = "source"

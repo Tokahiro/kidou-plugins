@@ -12,7 +12,7 @@ my-layout/
     └── …                 its own .slint files and images
 ```
 
-The five layouts in [`layouts/`](../layouts) are the reference; start from the one closest to what you want.
+The layouts in [`layouts/`](../layouts) are the reference; start from the one closest to what you want.
 The contract's own files are in [`crates/layout/contract/`](../crates/layout/contract); this page sums them up.
 
 ## What Kidō Does, and What the Layout Does

@@ -1,0 +1,14 @@
+id = "regal"
+name = "Regal"
+badge = "REGAL"
+version = "1.0.0"
+author = "Kidō"
+category = "layout"
+api = "3.1.0"
+
+[layout]
+actions = "above"
+tabs = "none"
+frame = "switcher"
+art = "cover"
+scroll = "stage"
