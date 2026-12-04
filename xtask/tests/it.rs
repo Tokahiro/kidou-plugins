@@ -5,7 +5,7 @@ use std::fs;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use xtask::{MAX_ENTRIES, PACKAGES, check, layouts, pack_new, sha256, sources, unlisted};
+use xtask::{MAX_ENTRIES, PACKAGES, check, layouts, pack_new, sha256, sources, to_sign, unlisted};
 
 const LIST: &str = r#"# The list.
 
@@ -205,6 +205,40 @@ fn check_names_what_differs() {
         );
     }
     assert_eq!(check(&packed("nothing")).expect("a check"), [""; 0]);
+}
+
+/// Gives each signed entry of the list under `root` the signature `signature`, after its SHA-256.
+fn sign(root: &Path, signature: &str) {
+    let list = fs::read_to_string(root.join("index.toml")).unwrap();
+    let start = list.find("sha256 = ").unwrap();
+    let end = start + list[start..].find('\n').unwrap() + 1;
+    let line = format!("signature = \"{signature}\"\n");
+    let list = format!("{}{line}{}", &list[..end], &list[end..]);
+    fs::write(root.join("index.toml"), list).unwrap();
+}
+
+#[test]
+fn each_unsigned_entry_is_written_to_sign_and_a_new_version_drops_the_signature() {
+    let root = packed("to-sign");
+    let out = root.join("to-sign");
+    assert_eq!(to_sign(&root, &out).expect("the messages"), ["lamp 1.0.0"]);
+    let sum = sha256(&fs::read(root.join("packages/lamp-1.0.0.kidouplug")).expect("the package"));
+    let message = fs::read(out.join(&sum)).expect("the message");
+    assert_eq!(message, kidou_signature::message("lamp", "1.0.0", &sum));
+    let key = fs::read_to_string(out.join("key")).expect("the key");
+    assert_eq!(key, kidou_signature::hex(&kidou_signature::KIDOU));
+
+    sign(&root, &"0".repeat(128));
+    let wrong = "lamp: `signature` is not Kidō's over its id, version and SHA-256";
+    assert_eq!(check(&root).expect("a check"), [wrong]);
+    fs::remove_dir_all(&out).expect("a clean folder");
+    assert_eq!(to_sign(&root, &out).expect("the messages"), [""; 0]);
+    assert!(!out.join(&sum).exists());
+
+    fs::write(root.join("layouts/lamp/plugin.toml"), manifest("1.1.0")).expect("the manifest");
+    assert_eq!(pack_new(&root).expect("a pack"), ["lamp 1.1.0"]);
+    let list = fs::read_to_string(root.join("index.toml")).expect("the list");
+    assert!(!list.contains("signature"), "{list}");
 }
 
 #[test]

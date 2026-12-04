@@ -6,6 +6,9 @@ USAGE:
     cargo xtask check    Hold the list, the packages and the sources to each other, build
                          each plugin with code, and run Kidō's check on each Home layout
     cargo xtask pack     Pack each listed source whose version has no package yet, and list it
+    cargo xtask to-sign <folder>
+                         Write what the signature of each packed, unsigned entry signs, a file
+                         per entry named by its SHA-256, and the file `key`: Kidō's public key
     cargo xtask draw     Draw the SVG of the standard input as a PNG to the standard output, as
                          the check does in a process of its own
 ";
@@ -26,6 +29,10 @@ fn main() -> ExitCode {
             }
         }),
         Some("pack") => xtask::pack_new(&root),
+        Some("to-sign") => match std::env::args().nth(2) {
+            Some(out) => xtask::to_sign(&root, Path::new(&out)),
+            None => Err(USAGE.to_owned()),
+        },
         Some("draw") => kidou_layout::draw(std::io::stdin().lock(), std::io::stdout().lock())
             .map(|()| Vec::new()),
         _ => Err(USAGE.to_owned()),

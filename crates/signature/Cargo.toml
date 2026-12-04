@@ -1,0 +1,21 @@
+[package]
+name = "kidou-signature"
+description = """
+The signature of each package on Kidō's list: the message it signs, the key Kidō trusts, and the
+check Kidō runs before it offers a listed plugin."""
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[package.metadata.kidou]
+# Kidō's build checks this crate's dependencies by this name.
+ring = "plumbing"
+
+[dependencies]
+# Verifying checks a handful of entries: no precomputed tables.
+ed25519-dalek = { version = "3.0", default-features = false }
+
+[lints]
+workspace = true
