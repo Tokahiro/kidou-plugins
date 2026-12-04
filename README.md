@@ -20,7 +20,7 @@ A plugin with code runs in a sandbox and reaches only what its manifest asks for
 ### Home Layouts
 
 A Home layout draws Kidō's first page, Startseite.
-The pack **Alle Startseiten** installs Mondlicht, Traumbild, Prozession, Schattenspiel and Schrein at once.
+The pack **Alle Startseiten** installs all six at once.
 
 <table>
   <tr>
