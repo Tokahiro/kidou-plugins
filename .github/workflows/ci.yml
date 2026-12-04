@@ -46,8 +46,9 @@ jobs:
       # Also builds each plugin with code for wasm32-wasip2, as the pack job packs it.
       - run: cargo xtask check
 
-  # Packs each plugin whose source has a new version. It packs main as it is now, so a run that
-  # waited packs what the runs before it left. This job runs cargo and cannot write.
+  # Packs each plugin whose source has a new version, and writes what the signature of each
+  # unsigned entry signs. It packs main as it is now, so a run that waited packs what the runs
+  # before it left. This job runs cargo and cannot write, and never sees the signing key.
   pack:
     if: github.event_name == 'push'
     needs: check
@@ -56,6 +57,7 @@ jobs:
     concurrency: pack
     outputs:
       packed: ${{ steps.pack.outputs.packed }}
+      unsigned: ${{ steps.pack.outputs.unsigned }}
       commit: ${{ steps.pack.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,24 +77,30 @@ jobs:
         run: |
           cargo xtask check
           packed=$(cargo xtask pack)
+          unsigned=$(cargo xtask to-sign to-sign)
           echo "packed=$(printf '%s' "$packed" | paste -sd, - | sed 's/,/, /g')" >> "$GITHUB_OUTPUT"
+          echo "unsigned=$(printf '%s' "$unsigned" | grep -c . || true)" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - if: steps.pack.outputs.packed != ''
+      - if: steps.pack.outputs.unsigned != '0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packed
           path: |
             index.toml
             packages/
+            to-sign/
           retention-days: 1
 
-  # Lists what the pack job wrote, on the commit it packed: this job can write and runs no
-  # code of the repository. Where main moved meanwhile, its push fails and the next run packs.
+  # Signs and lists what the pack job wrote, on the commit it packed: this job can write, holds
+  # the signing key and runs no code of the repository, only OpenSSL. The environment `publish`
+  # gives the key to main alone. Where main moved meanwhile, its push fails and the next run
+  # packs and signs.
   list:
-    if: needs.pack.outputs.packed != ''
+    if: needs.pack.outputs.unsigned != '0'
     needs: pack
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    environment: publish
     permissions:
       contents: write
     steps:
@@ -102,11 +110,38 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: packed
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "The secret PLUGIN_SIGNING_KEY of the environment publish is not set."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/signing.pem"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$SIGNING_KEY" > "$key")
+          hex() { od -An -v -tx1 | tr -d ' \n'; }
+          public=$(openssl pkey -in "$key" -pubout -outform DER | tail -c 32 | hex)
+          if [ "$public" != "$(cat to-sign/key)" ]; then
+            echo "PLUGIN_SIGNING_KEY is not the key Kidō trusts (KIDOU in crates/signature)."
+            exit 1
+          fi
+          for message in to-sign/*; do
+            sum=$(basename "$message")
+            [ "$sum" = key ] && continue
+            signature=$(openssl pkeyutl -sign -inkey "$key" -rawin -in "$message" | hex)
+            sed -i "/^sha256 = \"$sum\"\$/a signature = \"$signature\"" index.toml
+            grep -qx "signature = \"$signature\"" index.toml || { echo "$sum: no entry"; exit 1; }
+          done
+          rm -r to-sign
       - env:
           PACKED: ${{ needs.pack.outputs.packed }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.toml packages
-          git commit -m "Pack $PACKED"
+          message="Sign the listed packages"
+          if [ -n "$PACKED" ]; then message="Pack $PACKED"; fi
+          git commit -m "$message"
           git push origin HEAD:main

@@ -3,15 +3,16 @@
 The repository holds the source of each plugin, the packages and the list of official plugins for Kidō (releasing soon):
 
 ```
-index.toml       Kidō's list: each plugin's id, name, category, version, api, package and SHA-256
-layouts/<id>/    the source of each Home layout
-devices/<id>/    the source of each device plugin
-sources/<id>/    the source of each source plugin
-crates/layout/   the layout check, which Kidō builds too
-wit/             the interfaces of the WebAssembly categories
-packages/        every listed package; a file here never changes
-xtask/           the check and the packer that CI runs
-docs/            the guides for plugin writers
+index.toml        Kidō's list: each plugin's id, name, category, version, api, package, SHA-256 and signature
+layouts/<id>/     the source of each Home layout
+devices/<id>/     the source of each device plugin
+sources/<id>/     the source of each source plugin
+crates/layout/    the layout check, which Kidō builds too
+crates/signature/ the signature of a listed package and the key Kidō trusts, which Kidō builds too
+wit/              the interfaces of the WebAssembly categories
+packages/         every listed package; a file here never changes
+xtask/            the check and the packer that CI runs
+docs/             the guides for plugin writers
 ```
 
 To change a plugin:
@@ -30,9 +31,13 @@ CI also runs the check Kidō runs on a Home layout at the install, from [`crates
 An SVG gets the time Kidō gives it there: 10 seconds, and 60 seconds for all of a layout's SVGs.
 Kidō's check of the manifest isn't part of it, nor the memory limit Kidō sets for drawing an SVG on Windows, so install a new plugin with [`kidouplug`](docs/layouts.md#pack-and-try-it) once before you open the pull request.
 After the merge it packs the new version, adds the file to `packages/` and updates the plugin's entry in `index.toml`.
+Then it signs the entry: ed25519 over the plugin's id, its version and the package's SHA-256.
+Only the job that signs holds the key, the secret `PLUGIN_SIGNING_KEY` of the environment `publish`, which only `main` gets.
+That job runs OpenSSL and no code of this repository.
+A new key needs a new `KIDOU` in `crates/signature/` and a Kidō built with it.
 Players get it the next time they open "Add plugins".
 
-A new plugin also needs its `[[plugin]]` entry in `index.toml`, with its `id`, `name`, `category` and `about` only: CI adds `version`, `api`, `package` and `sha256`.
+A new plugin also needs its `[[plugin]]` entry in `index.toml`, with its `id`, `name`, `category` and `about` only: CI adds `version`, `api`, `package`, `sha256` and `signature`.
 Kidō offers a listed plugin only where it runs the plugin's `api`.
 Until it has that entry, CI checks and builds the source, and writes no package.
 

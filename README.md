@@ -92,7 +92,8 @@ Kidō hasn't checked a plugin that isn't on its list.
 To install one, turn on external plugins under Settings › Stores.
 Then press Y on the Plugins page and choose the `.kidouplug` file or the plugin's folder.
 
-Kidō refuses a listed package whose SHA-256 differs from the one in `index.toml`.
+Each entry in `index.toml` holds its package's SHA-256 and a signature by the key of this repository's publish step.
+Kidō offers a listed plugin only with a valid signature, and refuses a package whose SHA-256 differs.
 
 ## Write a Plugin
 
