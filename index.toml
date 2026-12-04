@@ -103,4 +103,4 @@ sha256 = "876d807b46c6912dd1bab20694a756b425baf226fd836b37da43cadda4448f02"
 [[pack]]
 id = "home_layouts"
 name = "Alle Startseiten"
-plugins = ["moonlight", "dreamscape", "procession", "shadowplay", "shrine"]
+plugins = ["moonlight", "dreamscape", "procession", "shadowplay", "shrine", "regal"]
