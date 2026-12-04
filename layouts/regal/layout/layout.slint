@@ -282,11 +282,19 @@ export component Layout {
     property <length> board-top: root.height - root.theme.safe-lift
         - (124 + Shelf.board) * root.u;
     property <length> feet: root.board-top + Shelf.sink * root.u;
-    // The side boxes are shorter where the words reach further down than their room, at a large
-    // Textgröße: their tops stay 24 under Home's capsules.
-    property <float> side-height: !root.hero.shown ? Shelf.side-height
-        : min(Shelf.side-height,
-            (root.feet - root.actions-y - root.actions-height - 24 * root.u) / root.k);
+    // The side boxes are shorter by what the title takes past its room, at a large Textgröße,
+    // down to half their height; they follow the words over the shelf's slide.
+    property <float> side-fit: !root.hero.shown ? Shelf.side-height
+        : max(Shelf.side-height / 2,
+            Shelf.side-height - max(0, title.preferred-height - title.room) / root.k);
+    property <float> side-eased: root.side-fit;
+    property <float> side-height: root.theme.reduced-motion ? root.side-fit : root.side-eased;
+
+    animate side-eased {
+        duration: 300ms;
+        easing: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     property <int> shown: Shelf.shown(
         (root.width / 2 - max(root.theme.content-left, root.theme.content-right)) / root.k);
 
@@ -364,7 +372,7 @@ export component Layout {
         }
 
         // Its room ends 24 over a side box of Shelf's height, Home's capsules under the facts.
-        HeroTitle {
+        title := HeroTitle {
             theme: root.theme;
             text: root.hero.title;
             logo: root.hero.logo;
