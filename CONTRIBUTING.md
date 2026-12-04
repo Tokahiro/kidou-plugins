@@ -35,6 +35,7 @@ Then it signs the entry: ed25519 over the plugin's id, its version and the packa
 Only the job that signs holds the key, the secret `PLUGIN_SIGNING_KEY` of the environment `publish`, which only `main` gets.
 That job runs OpenSSL and no code of this repository.
 A new key needs a new `KIDOU` in `crates/signature/` and a Kidō built with it.
+The same pull request removes every `signature` line from `index.toml`, so the next run signs each entry again.
 Players get it the next time they open "Add plugins".
 
 A new plugin also needs its `[[plugin]]` entry in `index.toml`, with its `id`, `name`, `category` and `about` only: CI adds `version`, `api`, `package`, `sha256` and `signature`.
