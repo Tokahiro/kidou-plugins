@@ -1,8 +1,8 @@
 name: No Claude lines
 
 # Fails a pull request whose title, branch name, own commit messages or commit authors name
-# Claude. The description is not checked: a squash merge leaves it out of the commit message
-# (repository setting), and a cloud session cannot keep its footer off. Files are not checked
+# Claude. The description is not checked: no merge copies it into a commit (repository
+# settings), and a cloud session cannot keep its footer off. Files are not checked
 # either, so CLAUDE.md and the skills under .claude/ stay as they are, and their names may
 # appear in the text. A pull request about Claude itself can carry the label about-claude;
 # tool attribution and session lines fail even then.
@@ -28,16 +28,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
-          ABOUT: ${{ contains(github.event.pull_request.labels.*.name, 'about-claude') }}
         run: |
+          title=$(gh api "repos/$REPO/pulls/$PR" --jq '.title')
+          about=$(gh api "repos/$REPO/pulls/$PR" --jq '[.labels[].name] | index("about-claude") != null')
           commits=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate \
             --jq '.[].commit | .message, "\(.author.name) <\(.author.email)>", "\(.committer.name) <\(.committer.email)>"')
-          all=$(printf '%s\n%s\n%s\n' "$TITLE" "$BRANCH" "$commits")
+          all=$(printf '%s\n%s\n%s\n' "$title" "$BRANCH" "$commits")
           hard='co-authored-by:[[:space:]]*claude|generated (by|with) \[?claude|claude\.(ai|com)/|claude-session:|anthropic\.com>|^claude/'
           bad=$(printf '%s\n' "$all" | grep -inE "$hard" || true)
-          if [ "$ABOUT" != "true" ]; then
+          if [ "$about" != "true" ]; then
             soft=$(printf '%s\n' "$all" | sed -E 's#claude\.md|\.claude/##gI' | grep -in 'claude' || true)
             bad=$(printf '%s\n%s\n' "$bad" "$soft" | sort -u | sed '/^$/d')
           fi
