@@ -1,5 +1,6 @@
-//! Kidō's plugin list held to the sources of this repository: `check` finds what differs, and
-//! `pack` writes the package of each source whose version has none and lists it.
+//! Kidō's plugin list held to the sources of this repository: `check` finds what differs,
+//! `pack` writes the package of each source whose version has none and lists it, and `to-sign`
+//! writes what the publish step signs.
 //!
 //! The package rules here are those of `kidouplug pack`, and `layouts` runs the check Kidō runs
 //! on a Home layout at the install. Whether a manifest is one Kidō takes is Kidō's check alone.
@@ -16,6 +17,7 @@ use std::process::{Command, Stdio};
 
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use kidou_layout::Files;
+use kidou_signature::KIDOU;
 use sha2::{Digest, Sha256};
 use tar::{Archive, Builder, EntryType, Header};
 use toml_edit::{DocumentMut, Table, value};
@@ -340,8 +342,9 @@ fn built_for(bytes: &[u8]) -> Option<String> {
 }
 
 /// What is wrong with the list and the sources under `root`, one line each: a listed package
-/// that is missing, has another SHA-256 or another address than its id and version give, or
-/// whose manifest names another `api` than the list; a source that does not pack; a source
+/// that is missing, has another SHA-256 or another address than its id and version give, whose
+/// manifest names another `api` than the list, or whose signature is not one of
+/// [`kidou_signature::KIDOU`]; a source that does not pack; a source
 /// that changed under a version already packed; a new version that is not later than the
 /// listed one; and a pack that names a plugin the list does not offer yet. A new plugin's
 /// entry names no `version` until `pack` lists it, and a source the list does not name
@@ -380,6 +383,14 @@ pub fn check(root: &Path) -> Result<Vec<String>, String> {
             }
             Ok(_) => wrong.push(format!("{id}: `sha256` is not that of packages/{file}")),
             Err(why) => wrong.push(format!("{id}: packages/{file}: {why}")),
+        }
+        let sum = word("sha256").unwrap_or("");
+        if let Some(signature) = word("signature")
+            && !kidou_signature::verify(&KIDOU, id, version, sum, signature)
+        {
+            wrong.push(format!(
+                "{id}: `signature` is not Kidō's over its id, version and SHA-256"
+            ));
         }
     }
     for source in &sources {
@@ -462,7 +473,7 @@ pub fn unlisted(root: &Path) -> Result<Vec<String>, String> {
 }
 
 /// Writes the package of each listed source under `root` whose version has none, and gives the
-/// list's entry its version, `api`, address and SHA-256. Gives each plugin packed, as
+/// list's entry its version, `api`, address and SHA-256, and no signature. Gives each plugin packed, as
 /// `<id> <version>`. Writes nothing where one of them does not pack.
 pub fn pack_new(root: &Path) -> Result<Vec<String>, String> {
     let at = root.join(LIST);
@@ -487,6 +498,7 @@ pub fn pack_new(root: &Path) -> Result<Vec<String>, String> {
         entry["api"] = value(&source.api);
         entry["package"] = value(format!("{PACKAGES}/{}", source.package()));
         entry["sha256"] = value(sha256(&bytes));
+        entry.remove("signature");
         new.push((file, bytes, format!("{} {}", source.id, source.version)));
     }
     let mut packed = Vec::new();
@@ -498,6 +510,35 @@ pub fn pack_new(root: &Path) -> Result<Vec<String>, String> {
         fs::write(&at, list.to_string()).map_err(|why| format!("{}: {why}", at.display()))?;
     }
     Ok(packed)
+}
+
+/// Writes into the folder `out`, for each packed entry of the list under `root` that has no
+/// signature, the [`kidou_signature::message`] its signature signs, in a file named by its
+/// SHA-256; and the file `key`, which holds [`KIDOU`] in hex. Gives each entry, as
+/// `<id> <version>`.
+pub fn to_sign(root: &Path, out: &Path) -> Result<Vec<String>, String> {
+    let list = read(&root.join(LIST))?;
+    let write = |name: &str, bytes: &[u8]| {
+        let file = out.join(name);
+        fs::write(&file, bytes).map_err(|why| format!("{}: {why}", file.display()))
+    };
+    fs::create_dir_all(out).map_err(|why| format!("{}: {why}", out.display()))?;
+    write("key", kidou_signature::hex(&KIDOU).as_bytes())?;
+    let mut unsigned = Vec::new();
+    for plugin in tables(&list, "plugin") {
+        let word = |key: &str| plugin.get(key).and_then(|item| item.as_str());
+        let (Some(id), Some(version), Some(sum), None) = (
+            word("id"),
+            word("version"),
+            word("sha256"),
+            word("signature"),
+        ) else {
+            continue;
+        };
+        write(sum, &kidou_signature::message(id, version, sum))?;
+        unsigned.push(format!("{id} {version}"));
+    }
+    Ok(unsigned)
 }
 
 fn read(file: &Path) -> Result<DocumentMut, String> {
