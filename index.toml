@@ -9,6 +9,7 @@ version = "1.1.0"
 about = "Your GOG games, read from GOG Galaxy"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/gog_plugin-1.1.0.kidouplug"
 sha256 = "12d7e9026fe8d441ed8c462ddecb8173e04d80829a1b7c219b0c9cbc14bbd22a"
+signature = "0b8f3ebe3b602af3ac104974ed3af8342cbe329dc5c3397e89ce84ebc4b83ce67a9c0f8498e30b4ade07efdd1c39f70cf88cad2037c804339fb2319c568d5e0a"
 
 [[plugin]]
 id = "moonlight"
@@ -19,6 +20,7 @@ version = "1.1.3"
 about = "Home layout: the selected game's large cover in the middle of a still carousel"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.3.kidouplug"
 sha256 = "6d737077b849a830b16fb99736727ba448f8cfe0f8262bba2257f9fbf2662409"
+signature = "c77dfca3bb261d3e5474420d411fad4c6b646046dc12edfcf175d58a4218306d53dfc0686e2477bbcc2cccbe6a46234ed4ea6d1bfd07952c43a4b9b8b5c12f05"
 
 [[plugin]]
 id = "dreamscape"
@@ -29,6 +31,7 @@ version = "1.2.1"
 about = "Home layout: a row of large square covers under the game's art"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/dreamscape-1.2.1.kidouplug"
 sha256 = "caa07b0f4aa304d3f62ea5bb811a11a8a6763364fef6a8de02bc61851a1d0b81"
+signature = "bc2eac574a7f2a8d4e7bce51a2a20809f8411189422bde59dfc14add459e3c890c02de4b909d77d53ef086455fb4597fca5b4b28f6fb3a62e715c51bbfae7500"
 
 [[plugin]]
 id = "procession"
@@ -39,6 +42,7 @@ version = "1.2.1"
 about = "Home layout: the selected game's cover large on a lit stage, with store tabs"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.2.1.kidouplug"
 sha256 = "cb15c730f655eb5e773370242b57fa57a729ca8f4560a6e39f6eecf2b71e6575"
+signature = "ab0c2188da159b348f956d8534fac3dde79ade74b8a9adb3f6372b8284439ffcae74d7c276259fd50f09ae9a008ffdf5b53c7ba1866a56a65c35f0ce4c2ff407"
 
 [[plugin]]
 id = "shadowplay"
@@ -49,6 +53,7 @@ version = "1.2.1"
 about = "Home layout: the art framed by page lanes at both edges"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shadowplay-1.2.1.kidouplug"
 sha256 = "b6d840f60e9138ffd3a7adb4ad6fff7867c1d1aefd53e0a3da4907ffd1996824"
+signature = "725abd83e2e1f3b84b03e5b1ff12857d49a875559e4bf335fcab5986730c864809c1ad7d4938d2579e5f0dc32b9b4a794844e9b9d204eeab135e0c3f61aa420b"
 
 [[plugin]]
 id = "shrine"
@@ -59,6 +64,7 @@ version = "1.2.3"
 about = "Home layout: the pages in a rail at the left, with group tabs"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shrine-1.2.3.kidouplug"
 sha256 = "169c81c7daf7815184c9d68869d242bde001e6cde6ed4e550b83e18d60346897"
+signature = "5677f89622fd4d3834685dfe47d6551e3bd7eade8bf13ca4c3de49302455352ad346ae721050d4818ea591b24923d0664e702e4f06975b8b20f1d81e9b060704"
 
 [[plugin]]
 id = "regal"
@@ -69,6 +75,7 @@ version = "1.0.1"
 api = "3.1.0"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.1.kidouplug"
 sha256 = "411e682a5e3c23bea67dcdee901269d5fd95692c53d8055415aafd71056f536f"
+signature = "1247a3ca6e7a8693e232dfe5738c458a07eff110dcb0a0a67d62f25183d4e4ffce82a7231d105ce94ac0178d4b8977b212296480f59c82f48ce4df7e4421dd08"
 
 [[plugin]]
 id = "pcgamingwiki"
@@ -79,6 +86,7 @@ about = "Game facts from PCGamingWiki, CC BY-NC-SA 3.0"
 version = "1.0.1"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/pcgamingwiki-1.0.1.kidouplug"
 sha256 = "fec08052011486378d02389631cf7c01d018a7c91e9c59710ae3a275d78e5d6a"
+signature = "5edf286ef8357f3b5d9b715686a3b1738357529acc34924a49a2a25ae3a0e67e038c089563e501a6c0f72794362be8bb53ca7589754fcb51c0fc46d13d21b40b"
 
 [[plugin]]
 id = "steamgriddb"
@@ -89,6 +97,7 @@ version = "1.1.1"
 api = "2.0.0"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/steamgriddb-1.1.1.kidouplug"
 sha256 = "0c7a0cac0117a14366102d5b12f5f181bd509a2ea086715cd963cd45480894a8"
+signature = "0a3b484e6cb01a0e3741700ebe8f0287e9e6b9ffbb364a1d80545d97da593005a2324a1a365ced2ca1da54d6e073429227757848b55ebb09056731f28e23520b"
 
 [[plugin]]
 id = "igdb"
@@ -99,6 +108,7 @@ version = "1.0.1"
 api = "2.0.0"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/igdb-1.0.1.kidouplug"
 sha256 = "876d807b46c6912dd1bab20694a756b425baf226fd836b37da43cadda4448f02"
+signature = "736c5b833eb09520ab792b5de550a4d53ace7b3258101d9f3a4d3b3ebd513273c89a2195243ab3708fdf4324dd5996ea224667a3b2ef47ded8200c509ac0d309"
 
 [[pack]]
 id = "home_layouts"
