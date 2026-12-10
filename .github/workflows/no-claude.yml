@@ -1,9 +1,11 @@
 name: No Claude lines
 
-# Fails a pull request whose title, description, branch name, own commit messages or commit
-# authors name Claude. Files are not checked, so CLAUDE.md and the skills under .claude/ stay
-# as they are, and their names may appear in the text. A pull request about Claude itself can
-# carry the label about-claude; tool attribution and session lines fail even then.
+# Fails a pull request whose title, branch name, own commit messages or commit authors name
+# Claude. The description is not checked: no merge copies it into a commit (repository
+# settings), and a cloud session cannot keep its footer off. Files are not checked
+# either, so CLAUDE.md and the skills under .claude/ stay as they are, and their names may
+# appear in the text. A pull request about Claude itself can carry the label about-claude;
+# tool attribution and session lines fail even then.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled]
@@ -21,34 +23,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Title, description, branch and commits
+      - name: Title, branch and commits
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-        # A pull request opened from a cloud session gets a footer that the session removes
-        # seconds later. The pause lets that edit cancel this run instead of leaving a failure.
+          BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
-          find_bad() {
-            about=$(gh api "repos/$REPO/pulls/$PR" --jq '[.labels[].name] | index("about-claude") != null') || exit 1
-            pr=$(gh api "repos/$REPO/pulls/$PR" --jq '.title, .body // "", .head.ref') || exit 1
-            commits=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate \
-              --jq '.[].commit | .message, "\(.author.name) <\(.author.email)>", "\(.committer.name) <\(.committer.email)>"') || exit 1
-            all=$(printf '%s\n%s\n' "$pr" "$commits")
-            hard='co-authored-by:[[:space:]]*claude|generated (by|with) \[?claude|claude\.(ai|com)/|claude-session:|anthropic\.com>|^claude/'
-            bad=$(printf '%s\n' "$all" | grep -inE "$hard" || true)
-            if [ "$about" != "true" ]; then
-              soft=$(printf '%s\n' "$all" | sed -E 's#claude\.md|\.claude/##gI' | grep -in 'claude' || true)
-              bad=$(printf '%s\n%s\n' "$bad" "$soft" | sort -u | sed '/^$/d')
-            fi
-            printf '%s' "$bad"
-          }
-          bad=$(find_bad)
-          if [ -n "$bad" ]; then
-            sleep 60
-            bad=$(find_bad)
+          title=$(gh api "repos/$REPO/pulls/$PR" --jq '.title')
+          about=$(gh api "repos/$REPO/pulls/$PR" --jq '[.labels[].name] | index("about-claude") != null')
+          commits=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate \
+            --jq '.[].commit | .message, "\(.author.name) <\(.author.email)>", "\(.committer.name) <\(.committer.email)>"')
+          all=$(printf '%s\n%s\n%s\n' "$title" "$BRANCH" "$commits")
+          hard='co-authored-by:[[:space:]]*claude|generated (by|with) \[?claude|claude\.(ai|com)/|claude-session:|anthropic\.com>|^claude/'
+          bad=$(printf '%s\n' "$all" | grep -inE "$hard" || true)
+          if [ "$about" != "true" ]; then
+            soft=$(printf '%s\n' "$all" | sed -E 's#claude\.md|\.claude/##gI' | grep -in 'claude' || true)
+            bad=$(printf '%s\n%s\n' "$bad" "$soft" | sort -u | sed '/^$/d')
           fi
           if [ -n "$bad" ]; then
-            printf 'Remove these lines from the title, description, branch name or commit messages:\n%s\n' "$bad"
+            printf 'Remove these lines from the title, branch name or commit messages:\n%s\n' "$bad"
             exit 1
           fi
