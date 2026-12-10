@@ -65,10 +65,10 @@ id = "regal"
 name = "Regal"
 category = "layout"
 about = "Home layout: the games as boxes on a glass shelf, the selected one turned to the front"
-version = "1.0.0"
+version = "1.0.1"
 api = "3.1.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.0.kidouplug"
-sha256 = "32a8cf13426b1c77645382e8716b7fd8f8a6e36b4e70ad57a11a660cfa00f4c9"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.1.kidouplug"
+sha256 = "411e682a5e3c23bea67dcdee901269d5fd95692c53d8055415aafd71056f536f"
 
 [[plugin]]
 id = "pcgamingwiki"
