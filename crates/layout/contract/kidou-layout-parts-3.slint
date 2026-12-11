@@ -207,6 +207,7 @@ export component Glass inherits Rectangle {
 
     property <bool> clear: root.theme.glass-clear;
     property <length> bezel: min(root.theme.glass-bezel, root.width / 2, root.height / 2);
+    property <length> refraction: root.bezel * root.theme.glass-refraction;
     // The radius of the shape inside the tint's dark edge, as the corners are drawn.
     property <length> outer-radius: min(root.border-radius, root.width / 2, root.height / 2);
     property <length> inner-radius: root.outer-radius - 1px;
@@ -215,10 +216,13 @@ export component Glass inherits Rectangle {
         width: 100%;
         height: 100%;
         border-radius: root.border-radius;
-        backdrop-bezel: root.bezel;
-        backdrop-refraction: root.bezel * root.theme.glass-refraction;
-        backdrop-dispersion: root.theme.glass-dispersion;
-        backdrop-edge-light: root.theme.glass-edge-light;
+        // Kidō's lens shader, which Home registers under this name.
+        backdrop-shader: "lens";
+        backdrop-reach: root.refraction * (1 + root.theme.glass-dispersion);
+        backdrop-param-1: root.refraction / 1px;
+        backdrop-param-2: root.bezel / 1px;
+        backdrop-param-3: root.theme.glass-dispersion;
+        backdrop-param-4: root.theme.glass-edge-light;
     }
 
     if root.clear: Rectangle {
