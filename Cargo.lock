@@ -541,7 +541,7 @@ dependencies = [
 [[package]]
 name = "const-field-offset"
 version = "0.2.1"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "const-field-offset-macro",
  "field-offset",
@@ -550,7 +550,7 @@ dependencies = [
 [[package]]
 name = "const-field-offset-macro"
 version = "0.2.1"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1352,7 +1352,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-qt"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "const-field-offset",
  "i-slint-common",
@@ -1364,7 +1364,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-selector"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "cfg_aliases",
  "i-slint-backend-qt",
@@ -1376,7 +1376,7 @@ dependencies = [
 [[package]]
 name = "i-slint-backend-winit"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "arboard",
  "block2 0.6.2",
@@ -1410,7 +1410,7 @@ dependencies = [
 [[package]]
 name = "i-slint-common"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "derive_more",
  "euclid",
@@ -1428,7 +1428,7 @@ dependencies = [
 [[package]]
 name = "i-slint-compiler"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "by_address",
  "data-url",
@@ -1456,7 +1456,7 @@ dependencies = [
 [[package]]
 name = "i-slint-core"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -1506,7 +1506,7 @@ dependencies = [
 [[package]]
 name = "i-slint-core-macros"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "quote",
  "serde_json",
@@ -1516,7 +1516,7 @@ dependencies = [
 [[package]]
 name = "i-slint-renderer-skia"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "bytemuck",
  "cfg_aliases",
@@ -3350,7 +3350,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 [[package]]
 name = "slint-interpreter"
 version = "1.19.0"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "derive_more",
  "either",
@@ -3927,7 +3927,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vtable"
 version = "0.5.1"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "const-field-offset",
  "portable-atomic",
@@ -3938,7 +3938,7 @@ dependencies = [
 [[package]]
 name = "vtable-macro"
 version = "0.5.1"
-source = "git+https://github.com/Tokahiro/slint?rev=4307284462c1f35e23f61aa7347b3fa1800a2969#4307284462c1f35e23f61aa7347b3fa1800a2969"
+source = "git+https://github.com/Tokahiro/slint?rev=0af3c91fa75c2c60a06065c1b9b42ccdefc28a76#0af3c91fa75c2c60a06065c1b9b42ccdefc28a76"
 dependencies = [
  "proc-macro2",
  "quote",
