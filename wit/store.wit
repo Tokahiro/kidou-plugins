@@ -1,6 +1,6 @@
 // A store as a WebAssembly plugin, on the host's imports of `kidou:host` (deps/host). Paths are
 // strings (a drive path as deps/host says), a `last` or `written` is a time as deps/host says.
-package kidou:store@2.0.0;
+package kidou:store@3.0.0;
 
 interface types {
     use kidou:host/host@1.1.0.{hive};
@@ -104,11 +104,51 @@ interface types {
 
     /// What the store says is running.
     record hint { app: option<string>, client-pid: option<u32> }
+
+    /// A setting's value as the player set it, or its default: by the setting's key in the
+    /// manifest. An `address` or a `program` row's value is a `text`, empty while unset.
+    variant value { switch(bool), choice(string), text(string) }
+    record setting { key: string, value: value }
+
+    /// `refused`: the server refused the code, `why` is for the player. `failed`: anything
+    /// else, for Kidō's log.
+    variant sign-in-error { refused(string), failed(string) }
+
+    /// What Kidō downloads for a game: an address on the player's server, the headers to send
+    /// (Kidō sets its own, as `http` says), the file's plain name, its size where the server
+    /// says it, and whether it is a zip that Kidō unpacks.
+    record download-plan {
+        url: string,
+        headers: list<tuple<string, string>>,
+        name: string,
+        bytes: option<u64>,
+        unpack: bool,
+    }
+}
+
+/// What a store plugin with `[grants] server` asks Kidō about the player. Without the grant,
+/// each answer is empty.
+interface player {
+    use types.{setting};
+
+    /// The origin of the address the player typed in the `address` row: `https://host:port`,
+    /// or `http://` for a host on the player's own network.
+    server: func() -> option<string>;
+    /// The token `sign-in` gave, while the player is signed in.
+    token: func() -> option<string>;
+    /// The plugin's settings, each with its value or its default.
+    settings: func() -> list<setting>;
+    /// The store's folder in the folder the player has Kidō download games into, one folder
+    /// for each game below it, by its key. The plugin may read it.
+    download-folder: func() -> option<string>;
 }
 
 /// What a store plugin exports.
 interface runtime {
-    use types.{detection, scanned, scan-depth, start, launch, plan-error, visit, hint};
+    use types.{
+        detection, scanned, scan-depth, start, launch, plan-error, visit, hint, sign-in-error,
+        download-plan,
+    };
 
     detect: func() -> detection;
 
@@ -121,10 +161,19 @@ interface runtime {
     links: func(visit: visit) -> list<launch>;
     client-installed: func() -> bool;
     running-hint: func() -> hint;
+
+    /// Signs in to the player's server with the pairing code the player typed: the token it
+    /// gives, which Kidō keeps. Only with `[grants] server`; Kidō calls it with digits only.
+    sign-in: func(code: string) -> result<string, sign-in-error>;
+    /// What Kidō downloads for the game with this key, from the player's server. Only with
+    /// `[grants] server`.
+    download: func(key: string) -> result<download-plan, plan-error>;
 }
 
 world plugin {
     import kidou:host/host@1.1.0;
     import kidou:host/sqlite@1.1.0;
+    import kidou:host/http@1.1.0;
+    import player;
     export runtime;
 }

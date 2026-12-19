@@ -3,7 +3,7 @@
 // category's interface, as its world includes `tiles` beside its category's world:
 //
 //     world my-store {
-//         include kidou:store/plugin@2.0.0;
+//         include kidou:store/plugin@3.0.0;
 //         include kidou:tiles/tiles@1.0.0;
 //     }
 //
