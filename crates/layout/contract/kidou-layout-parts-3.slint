@@ -307,7 +307,7 @@ export component Glass inherits Rectangle {
     }
 }
 
-// A kicker's or a label's line: the accent's short dash before the words in small caps.
+// A kicker's or a label's line: a short dash before the words in small caps, both muted.
 export component Kicker inherits HorizontalLayout {
     in property <LayoutTheme> theme;
     in property <string> text;
@@ -322,7 +322,7 @@ export component Kicker inherits HorizontalLayout {
         Rectangle {
             width: 28 * root.theme.unit;
             height: 2 * root.theme.unit;
-            background: @linear-gradient(90deg, root.theme.accent 0%, root.theme.accent-label 100%);
+            background: root.theme.muted;
         }
     }
 
@@ -331,7 +331,7 @@ export component Kicker inherits HorizontalLayout {
         font-size: root.size;
         font-weight: 600;
         letter-spacing: self.font-size * 0.16;
-        color: root.theme.accent-label;
+        color: root.theme.muted;
         vertical-alignment: center;
     }
 }
