@@ -4,12 +4,11 @@
 id = "gog_plugin"
 name = "GOG Galaxy"
 category = "store"
-api = "2.0.0"
-version = "1.1.0"
+api = "3.0.0"
+version = "1.2.0"
 about = "Your GOG games, read from GOG Galaxy"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/gog_plugin-1.1.0.kidouplug"
-sha256 = "12d7e9026fe8d441ed8c462ddecb8173e04d80829a1b7c219b0c9cbc14bbd22a"
-signature = "0b8f3ebe3b602af3ac104974ed3af8342cbe329dc5c3397e89ce84ebc4b83ce67a9c0f8498e30b4ade07efdd1c39f70cf88cad2037c804339fb2319c568d5e0a"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/gog_plugin-1.2.0.kidouplug"
+sha256 = "5f92cad12486df056f986a066e8cd43a3c6963449b269b51efaf21a4c67597dc"
 
 [[plugin]]
 id = "moonlight"

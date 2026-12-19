@@ -37,12 +37,14 @@ interface sqlite {
 }
 
 /// HTTPS GETs and POSTs, only to the hosts the plugin's grants name for its network (`[grants] network`).
+/// A store plugin with `[grants] server` asks the player's server alone, at the origin
+/// `player.server` gives: `http` too where that origin is.
 /// A redirect is answered as it came, never followed: the plugin asks again where it points, and
 /// its grants decide again.
 interface http {
     record response { status: u16, headers: list<tuple<string, string>>, body: list<u8> }
 
-    /// `denied`: the address is no `https` address of a granted host, or a header is one Kidō
+    /// `denied`: the address is no address the grants allow, or a header is one Kidō
     /// sets itself. `too-large`: the body is longer than Kidō reads. `unreachable`: no network.
     variant http-error { denied, too-large, unreachable(string), failed(string) }
 
