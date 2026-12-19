@@ -9,6 +9,7 @@ version = "1.2.0"
 about = "Your GOG games, read from GOG Galaxy"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/gog_plugin-1.2.0.kidouplug"
 sha256 = "5f92cad12486df056f986a066e8cd43a3c6963449b269b51efaf21a4c67597dc"
+signature = "1a3474f484aae155f923443afb3eac42e90919c8d9978a3f3a7ceee86eb14c0856e6c6a24035b49e19e549551c8dd1c2f3396eb37d3e19cba5ade2b70d51c60f"
 
 [[plugin]]
 id = "moonlight"
