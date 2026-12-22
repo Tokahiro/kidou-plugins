@@ -357,10 +357,10 @@ fn a_plugin_with_code_is_built_and_packed_to_the_same_bytes_in_any_folder() {
     )
     .expect("other code");
     let wrong = check(&root).expect("a check");
-    assert!(
-        wrong[0].starts_with("lantern: the source differs from packages/lantern-1.0.0.kidouplug"),
-        "{wrong:?}"
-    );
+    let differs = "lantern: the source differs from packages/lantern-1.0.0.kidouplug";
+    // Only a Linux build gives CI's bytes, so on Windows the package is not compared.
+    let named = wrong.iter().any(|wrong| wrong.starts_with(differs));
+    assert_eq!(named, !cfg!(windows), "{wrong:?}");
 }
 
 #[test]

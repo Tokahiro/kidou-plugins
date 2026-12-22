@@ -8,7 +8,8 @@
 //!
 //! A plugin with code is built for `wasm32-wasip2` before it is packed. The compiler, the
 //! locked dependencies and the release profile are fixed in this repository, and the cargo home
-//! is written as `/cargo`, so the same source gives the same component on any Linux host.
+//! is written as `/cargo`, so the same source gives the same component on any Linux host. A
+//! Windows host writes a component's paths with backslashes, and so its data in another order.
 
 use std::fs;
 use std::io::Read as _;
@@ -67,6 +68,11 @@ impl Source {
     /// The name of its version's package file.
     pub fn package(&self) -> String {
         format!("{}-{}.kidouplug", self.id, self.version)
+    }
+
+    /// Whether this host packs it to the bytes CI does: not a component built on Windows.
+    fn packs_as_ci(&self) -> bool {
+        !(cfg!(windows) && self.brings == Brings::Code)
     }
 
     /// Its package ([`kidou_package::pack`]): its manifest and what its category brings, a
@@ -242,10 +248,10 @@ fn built_for(bytes: &[u8]) -> Option<String> {
 /// What is wrong with the list and the sources under `root`, one line each: a listed package
 /// that is missing, has another SHA-256 or another address than its id and version give, whose
 /// manifest names another `api` than the list, or whose signature is not one of
-/// [`kidou_signature::KIDOU`]; a source that does not pack; a source
-/// that changed under a version already packed; a new version that is not later than the
-/// listed one; and a pack that names a plugin the list does not offer yet. A new plugin's
-/// entry names no `version` until `pack` lists it, and a source the list does not name
+/// [`kidou_signature::KIDOU`]; a source that does not pack; a source that changed under a
+/// version already packed, but not one with code on Windows; a new version that is not later
+/// than the listed one; and a pack that names a plugin the list does not offer yet. A new
+/// plugin's entry names no `version` until `pack` lists it, and a source the list does not name
 /// ([`unlisted`]) only has to pack.
 pub fn check(root: &Path) -> Result<Vec<String>, String> {
     let list = read(&root.join(LIST))?;
@@ -310,7 +316,7 @@ pub fn check(root: &Path) -> Result<Vec<String>, String> {
         }
         let version = word("version");
         match fs::read(root.join("packages").join(source.package())) {
-            Ok(listed) if listed != packed => wrong.push(format!(
+            Ok(listed) if listed != packed && source.packs_as_ci() => wrong.push(format!(
                 "{id}: the source differs from packages/{}: a package never changes, so give \
                  the plugin a new version",
                 source.package()
