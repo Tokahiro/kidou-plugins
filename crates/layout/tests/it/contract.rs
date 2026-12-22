@@ -35,7 +35,8 @@ const BROUGHT: &[(&str, &[&str])] = &[
     // No new name: `Glass` got `shadow` and `front`, and `LayoutTheme` its
     // `glass-block-*` colours.
     ("3.2.0", &[]),
-    // No new name: `LayoutTheme` got its `glass-rim-*` colours and `glass-blur`.
+    // No new name: `LayoutTheme` got its `glass-rim-*` colours and `glass-blur`, and `Glass` got
+    // `sharp`.
     ("3.3.0", &[]),
 ];
 
