@@ -473,7 +473,10 @@ fn theme(theme: &Theme) -> Value {
         ("glass-clear", Value::Bool(theme.glass_clear)),
         ("glass-block-top", color(theme.glass_block_top)),
         ("glass-block-bottom", color(theme.glass_block_bottom)),
-        ("glass-block-front-from", color(theme.glass_block_front_from)),
+        (
+            "glass-block-front-from",
+            color(theme.glass_block_front_from),
+        ),
         ("glass-block-front-to", color(theme.glass_block_front_to)),
         ("glass-bezel", number(theme.glass_bezel)),
         ("glass-refraction", number(theme.glass_refraction)),
