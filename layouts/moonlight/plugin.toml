@@ -1,10 +1,10 @@
 id = "moonlight"
 name = "Mondlicht"
 badge = "MOON"
-version = "1.1.3"
+version = "1.1.4"
 author = "Kidō"
 category = "layout"
-api = "3.1.0"
+api = "3.2.0"
 
 [layout]
 actions = "above"

@@ -198,19 +198,48 @@ export component Ring {
 
 export enum GlassKind { panel, capsule }
 
+// The near and the deep shadow a matte block casts.
+component BlockShadow {
+    in property <length> unit;
+    in property <length> radius;
+    in property <GlassKind> kind: GlassKind.panel;
+
+    Shadow {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        offset-y: 6 * root.unit;
+        blur: 12 * root.unit;
+        color: #000000d9;
+    }
+
+    Shadow {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        offset-y: (root.kind == GlassKind.capsule ? 24 : 36) * root.unit;
+        blur: (root.kind == GlassKind.capsule ? 36 : 56) * root.unit;
+        color: #000000e6;
+    }
+}
+
 // Home's glass: where glass is clear, its gradient under one still rim lit from the top left, a
-// capsule's edge bending what lies beneath it as thick glass does; else Home's tint, as under
+// capsule's edge bending what lies beneath it as thick glass does; else Home's matte block, as under
 // Weniger Transparenz. Set its `border-radius`; what it holds lies over the rim.
 export component Glass inherits Rectangle {
     in property <LayoutTheme> theme;
+    // Whether a block casts its near and deep shadow. Leave it off where the size moves, as each
+    // size is blurred anew, and over a `Ring`, which the shadow would cover.
+    in property <bool> shadow;
     in property <GlassKind> kind: GlassKind.panel;
 
     property <bool> clear: root.theme.glass-clear;
     property <length> bezel: min(root.theme.glass-bezel, root.width / 2, root.height / 2);
     property <length> refraction: root.bezel * root.theme.glass-refraction;
-    // The radius of the shape inside the tint's dark edge, as the corners are drawn.
-    property <length> outer-radius: min(root.border-radius, root.width / 2, root.height / 2);
-    property <length> inner-radius: root.outer-radius - 1px;
+    // How high a block's front face shows below its top face: less where what it holds reaches
+    // nearer its foot.
+    in property <length> front: min((root.kind == GlassKind.capsule ? 9 : 14) * root.theme.unit,
+        root.height / 7);
 
     if root.clear && root.kind == GlassKind.capsule: Rectangle {
         width: 100%;
@@ -244,66 +273,34 @@ export component Glass inherits Rectangle {
             #ffffff38 100%);
     }
 
-    // The tint, with its dark edge.
+    // The block's shadow, its front face, whose foot alone shows, and over it its top face with
+    // the lit edge.
+    if !root.clear && root.shadow: BlockShadow {
+        width: 100%;
+        height: 100%;
+        unit: root.theme.unit;
+        radius: root.border-radius;
+        kind: root.kind;
+    }
+
     if !root.clear: Rectangle {
         width: 100%;
         height: 100%;
         border-radius: root.border-radius;
-        background: root.theme.glass-tint;
-        border-width: 1px;
-        border-color: #00000099;
+        background: @linear-gradient(180deg, root.theme.glass-block-front-from 92%,
+            root.theme.glass-block-front-to 100%);
     }
 
-    // The rim, a pixel outside the edge.
     if !root.clear: Rectangle {
-        x: -1px;
-        y: -1px;
-        width: parent.width + 2px;
-        height: parent.height + 2px;
-        border-radius: root.border-radius + 1px;
-        border-width: 1px;
-        border-color: root.theme.glass-rim;
-    }
-
-    // The faint line inside the dark one.
-    if !root.clear: Rectangle {
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: parent.height - 2px;
-        border-radius: max(0, root.border-radius - 1px);
-        border-width: 1px;
-        border-color: #ffffff0a;
-    }
-
-    // The light caught inside the top edge, thinning down each corner to nothing where the side
-    // begins: the outline of a shape with the inner corners, its top half kept.
-    // Both are there and shown by `visible`, not made by `if`, which would read the size on every
-    // update and keep a size in motion animating.
-    if !root.clear: Rectangle {
-        visible: root.inner-radius > 1px;
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: root.inner-radius;
-        clip: true;
-
-        Rectangle {
-            y: 0px;
-            height: 2 * root.inner-radius;
-            border-radius: root.inner-radius;
-            border-width: 1px;
-            border-color: @linear-gradient(180deg, root.theme.glass-highlight 0%,
-                root.theme.glass-highlight.with-alpha(0) 50%);
-        }
-    }
-    if !root.clear: Rectangle {
-        visible: root.inner-radius <= 1px;
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: 1px;
-        background: root.theme.glass-highlight;
+        y: 0px;
+        width: 100%;
+        height: root.height - root.front;
+        border-radius: min(root.border-radius, self.height / 2);
+        background: @linear-gradient(180deg, root.theme.glass-block-top 0%,
+            root.theme.glass-block-bottom 100%);
+        border-width: 1.5 * root.theme.unit;
+        border-color: @linear-gradient(180deg, #ffffff8c 0%, #ffffff1f 30%, #ffffff08 70%,
+            #00000059 100%);
     }
 }
 
@@ -499,6 +496,14 @@ export component EmptyCard {
     animate grown {
         duration: 130ms;
         easing: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    // A block's shadow, under the ring.
+    if !root.theme.glass-clear: BlockShadow {
+        width: 100%;
+        height: 100%;
+        unit: root.u;
+        radius: 26 * root.u;
     }
 
     Ring {

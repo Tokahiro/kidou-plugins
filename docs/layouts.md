@@ -50,6 +50,8 @@ It gives these back:
 
 Ready parts come with the contract, among them `Cover`, `RowCover`, `HeroTitle`, `Kicker`, `Facts`, `EmptyCard`, `Shoulder`, `Glass` and `Ring`.
 `Kicker` and `Shoulder` came with contract 3.1.0: a layout that uses them says `api = "3.1.0"`.
+With contract 3.2.0, `Glass` got its properties `shadow` and `front`, and in the theme the `glass-block-*` colours took the place of `glass-tint`, `glass-rim` and `glass-highlight`.
+A layout that uses one of the new ones says `api = "3.2.0"`.
 
 ## Contract Versions
 

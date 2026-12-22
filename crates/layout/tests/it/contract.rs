@@ -32,6 +32,9 @@ const BROUGHT: &[(&str, &[&str])] = &[
         ],
     ),
     ("3.1.0", &["Kicker", "Shoulder"]),
+    // No new name: `Glass` got `shadow` and `front`, and `LayoutTheme` its
+    // `glass-block-*` colours.
+    ("3.2.0", &[]),
 ];
 
 /// The text of each file in the crate's `contract` folder: Home serves every one of them to a
