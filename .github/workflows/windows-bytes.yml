@@ -1,0 +1,43 @@
+name: Windows bytes (temporary)
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE\.cargo=/cargo"
+          cargo build --locked --quiet --release --target wasm32-wasip2 -p kidou-plugin-steamgriddb -p kidou-plugin-igdb -p kidou-plugin-pcgamingwiki --target-dir target/code
+      - shell: python
+        run: |
+          import difflib, glob, re, tarfile
+          for name in ["steamgriddb", "igdb", "pcgamingwiki"]:
+              listed = sorted(glob.glob(f"packages/{name}-*.kidouplug"))[-1]
+              one = tarfile.open(listed).extractfile("plugin.wasm").read()
+              built = glob.glob(f"target/code/wasm32-wasip2/release/*{name}*.wasm")
+              two = open(built[0], "rb").read()
+              slash = lambda data: data.replace(b"\\", b"/")
+              print(name, listed, built, "sizes", len(one), len(two), "equal", one == two, "equal but for slashes", slash(one) == slash(two))
+              paths = lambda data: set(re.findall(rb"[A-Za-z0-9_./\\~:-]*[/\\][A-Za-z0-9_./\\-]*\.rs", data))
+              for path in sorted(paths(two) - paths(one)):
+                  print("  only Windows:", path)
+              if len(one) == len(two):
+                  print("  bytes that differ:", sum(a != b for a, b in zip(one, two)))
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: cargo xtask check
+      - if: always()
+        run: cargo test --locked -p xtask -p kidou-package
