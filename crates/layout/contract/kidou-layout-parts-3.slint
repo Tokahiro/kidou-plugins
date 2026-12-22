@@ -341,35 +341,71 @@ export component Kicker inherits HorizontalLayout {
     }
 }
 
-// The focused game's facts in a row, 26 apart: each its symbol in its color and its words.
-export component Facts inherits HorizontalLayout {
+// The focused game's facts in a row, 26 apart: each its symbol in its color and its words. Where
+// a large Textgröße makes them wider than the row, they are written smaller, down to their size at
+// 100 %.
+export component Facts {
     in property <LayoutTheme> theme;
     in property <[LayoutFact]> facts;
+    in property <length> spacing: 26 * root.theme.unit;
+    in property <LayoutAlignment> alignment: start;
 
-    spacing: 26 * root.theme.unit;
-    alignment: start;
+    property <length> size: 23 * root.theme.unit * root.theme.text-scale;
+    // What the symbols and the gaps take, and a pixel to spare the rounding.
+    property <length> beside: root.facts.length * (22 + 9) * root.theme.unit
+        + (root.facts.length - 1) * root.spacing + 1px;
+    property <length> fitted: max(min(root.size, 23 * root.theme.unit),
+        root.size * min(1, (root.width - root.beside) / max(1px, words.preferred-width)));
 
-    for fact in root.facts: HorizontalLayout {
-        spacing: 9 * root.theme.unit;
+    preferred-width: words.preferred-width + root.beside;
+    min-height: row.preferred-height;
+    preferred-height: row.preferred-height;
+    max-height: row.preferred-height;
 
-        VerticalLayout {
-            alignment: center;
+    // The words of all, at most four, read only for their width.
+    Rectangle {
+        width: 0;
+        height: 0;
+        visible: false;
 
-            Image {
-                width: 22 * root.theme.unit;
-                height: 22 * root.theme.unit;
-                source: fact.icon;
-                colorize: fact.icon-color;
-                accessible-role: none;
-            }
+        words := Text {
+            text: root.facts[0].text + root.facts[1].text + root.facts[2].text
+                + root.facts[3].text;
+            font-size: root.size;
+            accessible-role: none;
         }
+    }
 
-        Text {
-            text: fact.text;
-            font-size: 23 * root.theme.unit * root.theme.text-scale;
-            color: root.theme.text-secondary;
-            vertical-alignment: center;
-            overflow: elide;
+    row := HorizontalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: self.preferred-height;
+        spacing: root.spacing;
+        alignment: root.alignment;
+
+        for fact in root.facts: HorizontalLayout {
+            spacing: 9 * root.theme.unit;
+
+            VerticalLayout {
+                alignment: center;
+
+                Image {
+                    width: 22 * root.theme.unit;
+                    height: 22 * root.theme.unit;
+                    source: fact.icon;
+                    colorize: fact.icon-color;
+                    accessible-role: none;
+                }
+            }
+
+            Text {
+                text: fact.text;
+                font-size: root.fitted;
+                color: root.theme.text-secondary;
+                vertical-alignment: center;
+                overflow: elide;
+            }
         }
     }
 }
@@ -492,8 +528,9 @@ export component EmptyCard {
     in property <bool> focused;
 
     property <length> u: root.theme.unit;
-    // A unit of type, which grows with Home's Textgröße.
-    property <length> t: root.u * root.theme.text-scale;
+    // A unit of type, which grows with Home's Textgröße as far as the card's words, from a row's
+    // top, stay over Home's hints.
+    property <length> t: root.u * min(1.4, root.theme.text-scale);
 
     width: 760 * root.u;
     height: max(236 * root.u, card.preferred-height);
