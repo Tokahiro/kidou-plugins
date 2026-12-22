@@ -201,10 +201,8 @@ fn check_names_what_differs() {
         let root = packed(name);
         change(&root);
         let wrong = check(&root).expect("a check");
-        assert!(
-            wrong.iter().any(|wrong| wrong.contains(line)),
-            "{name}: {wrong:?}"
-        );
+        let says = |wrong: &String| wrong.replace('\\', "/").contains(line);
+        assert!(wrong.iter().any(says), "{name}: {wrong:?}");
     }
     assert_eq!(check(&packed("nothing")).expect("a check"), [""; 0]);
 }
