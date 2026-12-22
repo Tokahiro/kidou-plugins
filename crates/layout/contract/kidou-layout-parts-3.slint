@@ -203,6 +203,9 @@ export enum GlassKind { panel, capsule }
 // Weniger Transparenz. Set its `border-radius`; what it holds lies over the rim.
 export component Glass inherits Rectangle {
     in property <LayoutTheme> theme;
+    // Whether a block casts its near and deep shadow. Leave it off where the size moves, as each
+    // size is blurred anew, and where a `Ring` lies under it, which has a shadow of its own.
+    in property <bool> shadow;
     in property <GlassKind> kind: GlassKind.panel;
 
     property <bool> clear: root.theme.glass-clear;
@@ -246,7 +249,7 @@ export component Glass inherits Rectangle {
 
     // The block's near and deep shadow, its front face, whose foot alone shows, and over it its
     // top face with the lit edge.
-    if !root.clear: Shadow {
+    if !root.clear && root.shadow: Shadow {
         width: 100%;
         height: 100%;
         radius: root.border-radius;
@@ -255,7 +258,7 @@ export component Glass inherits Rectangle {
         color: #000000d9;
     }
 
-    if !root.clear: Shadow {
+    if !root.clear && root.shadow: Shadow {
         width: 100%;
         height: 100%;
         radius: root.border-radius;
@@ -488,9 +491,11 @@ export component EmptyCard {
         radius: 26 * root.u;
     }
 
+    // Focused, the ring's shadow takes the place of a block's, which would cover the ring.
     Glass {
         theme: root.theme;
         border-radius: 26 * root.u;
+        shadow: !root.focused;
     }
 
     card := VerticalLayout {

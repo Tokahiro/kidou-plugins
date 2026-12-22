@@ -50,6 +50,7 @@ It gives these back:
 
 Ready parts come with the contract, among them `Cover`, `RowCover`, `HeroTitle`, `Kicker`, `Facts`, `EmptyCard`, `Shoulder`, `Glass` and `Ring`.
 `Kicker` and `Shoulder` came with contract 3.1.0: a layout that uses them says `api = "3.1.0"`.
+`Glass` got its property `shadow` with contract 3.2.0: a layout that sets it says `api = "3.2.0"`.
 
 ## Contract Versions
 
