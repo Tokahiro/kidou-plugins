@@ -1,0 +1,24 @@
+[package]
+name = "kidou-package"
+description = """
+A plugin's package file, `.kidouplug`: what it may hold, and the one way it is written, which
+Kidō and this repository's packer build."""
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[package.metadata.kidou]
+# Kidō's build checks this crate's dependencies by this name.
+ring = "plumbing"
+
+[dependencies]
+# flate2 decides the bytes of every package, also by its backend. `cargo xtask check` here and
+# kidouplug's tests in Kidō's repository hold them to the packages on the list.
+flate2 = "1.1.10"
+sha2 = "0.11"
+tar = { version = "0.4.46", default-features = false }
+
+[lints]
+workspace = true

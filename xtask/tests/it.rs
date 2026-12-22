@@ -5,7 +5,8 @@ use std::fs;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use xtask::{MAX_ENTRIES, PACKAGES, check, layouts, pack_new, sha256, sources, to_sign, unlisted};
+use kidou_package::{MAX_ENTRIES, sha256};
+use xtask::{PACKAGES, check, layouts, pack_new, sources, to_sign, unlisted};
 
 const LIST: &str = r#"# The list.
 
@@ -168,7 +169,8 @@ fn check_names_what_differs() {
             "too-many-files",
             |root| {
                 fs::write(root.join("layouts/lamp/plugin.toml"), manifest("1.1.0")).unwrap();
-                for at in 0..MAX_ENTRIES {
+                // Beside the manifest, the folder and `layout.slint`, one more than fits.
+                for at in 0..MAX_ENTRIES - 2 {
                     fs::write(root.join(format!("layouts/lamp/layout/{at}.svg")), "").unwrap();
                 }
             },
@@ -199,10 +201,8 @@ fn check_names_what_differs() {
         let root = packed(name);
         change(&root);
         let wrong = check(&root).expect("a check");
-        assert!(
-            wrong.iter().any(|wrong| wrong.contains(line)),
-            "{name}: {wrong:?}"
-        );
+        let says = |wrong: &String| wrong.replace('\\', "/").contains(line);
+        assert!(wrong.iter().any(says), "{name}: {wrong:?}");
     }
     assert_eq!(check(&packed("nothing")).expect("a check"), [""; 0]);
 }
@@ -355,10 +355,10 @@ fn a_plugin_with_code_is_built_and_packed_to_the_same_bytes_in_any_folder() {
     )
     .expect("other code");
     let wrong = check(&root).expect("a check");
-    assert!(
-        wrong[0].starts_with("lantern: the source differs from packages/lantern-1.0.0.kidouplug"),
-        "{wrong:?}"
-    );
+    let differs = "lantern: the source differs from packages/lantern-1.0.0.kidouplug";
+    // Only a Linux build gives CI's bytes, so on Windows the package is not compared.
+    let told = wrong.iter().any(|wrong| wrong.starts_with(differs));
+    assert_eq!(told, !cfg!(windows), "{wrong:?}");
 }
 
 #[test]

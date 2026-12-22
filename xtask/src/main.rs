@@ -22,6 +22,12 @@ fn main() -> ExitCode {
             for id in xtask::unlisted(&root)? {
                 eprintln!("{id}: not on the list, so not offered and not packed");
             }
+            if cfg!(windows) {
+                eprintln!(
+                    "On Windows no plugin with code is compared with its package: a Windows \
+                     build gives other bytes. CI compares it."
+                );
+            }
             if wrong.is_empty() {
                 Ok(Vec::new())
             } else {
