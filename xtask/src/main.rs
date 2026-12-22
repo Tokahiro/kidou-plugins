@@ -24,8 +24,8 @@ fn main() -> ExitCode {
             }
             if cfg!(windows) {
                 eprintln!(
-                    "Each plugin with code was built, but not compared with its package: a \
-                     Windows build gives other bytes. CI compares it."
+                    "On Windows no plugin with code is compared with its package: a Windows \
+                     build gives other bytes. CI compares it."
                 );
             }
             if wrong.is_empty() {

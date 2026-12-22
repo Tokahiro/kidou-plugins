@@ -88,15 +88,10 @@ impl Source {
     }
 
     /// Each file of its Home layout, by its path in the package; refuses what
-    /// [`Files::read`] refuses, and a folder that is a link.
+    /// [`Files::read`] refuses.
     fn layout(&self) -> Result<Vec<(String, Vec<u8>)>, String> {
         let folder = self.folder.join(FOLDER);
-        let at = |why: String| format!("{}: {why}", folder.display());
-        let kind = fs::symlink_metadata(&folder).map_err(|why| at(why.to_string()))?;
-        if !kind.is_dir() {
-            return Err(at("no folder".to_owned()));
-        }
-        let files = Files::read(&folder).map_err(at)?;
+        let files = Files::read(&folder).map_err(|why| format!("{}: {why}", self.id))?;
         let file = |(name, bytes): (&str, &[u8])| (format!("{FOLDER}/{name}"), bytes.to_vec());
         Ok(files.entries().map(file).collect())
     }

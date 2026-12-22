@@ -32,9 +32,15 @@ pub struct Files {
 }
 
 impl Files {
-    /// Every file under `folder`, or why the layout is refused: a link or a junction anywhere
-    /// in it, a name Kidō does not take, a project file, or more than the caps allow.
+    /// Every file under `folder`, or why the layout is refused: a `folder` that is a link or a
+    /// junction, one anywhere in it, a name Kidō does not take, a project file, or more than the
+    /// caps allow.
     pub fn read(folder: &Path) -> Result<Self, String> {
+        let at = |why: String| format!("{}: {why}", folder.display());
+        let kind = fs::symlink_metadata(folder).map_err(|error| at(error.to_string()))?;
+        if !kind.is_dir() {
+            return Err(at("no folder".to_owned()));
+        }
         let mut files = Self::default();
         let mut total = 0;
         files.read_into(folder, "", 1, &mut total)?;

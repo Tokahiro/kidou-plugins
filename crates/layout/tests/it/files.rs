@@ -63,7 +63,7 @@ fn the_compiled_layout_comes_from_the_copy_even_once_the_folder_is_gone() {
 
 #[test]
 fn reading_refuses_links_project_files_hidden_files_and_the_names_kidou_serves() {
-    let refused: [Change; 5] = [
+    let refused: [Change; 6] = [
         ("project", |at| {
             std::fs::write(at.join("slint-project.json"), "{}").expect("the file");
         }),
@@ -79,6 +79,11 @@ fn reading_refuses_links_project_files_hidden_files_and_the_names_kidou_serves()
         ("link", |at| {
             #[cfg(unix)]
             std::os::unix::fs::symlink("/etc", at.join("etc")).expect("the link");
+        }),
+        ("folder-is-a-link", |at| {
+            std::fs::remove_dir_all(at).expect("the copy goes");
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(good(), at).expect("the link");
         }),
     ];
     for (name, add) in refused {

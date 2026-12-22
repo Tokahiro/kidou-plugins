@@ -70,6 +70,15 @@ fn what_kidou_does_not_unpack_is_refused() {
     for (files, why) in [
         (empty(&["layout/art/nul.svg"]), "\"nul.svg\" is no name"),
         (empty(&["layout//mark.svg"]), "\"\" is no name"),
+        (
+            empty(&["layout/Mark.svg", "layout/mark.svg"]),
+            "a second file",
+        ),
+        (
+            empty(&["layout/a/x.svg", "layout/A/y.svg"]),
+            "a second file",
+        ),
+        (empty(&["Plugin.toml"]), "a second file"),
         (empty(&many), "at most 256 files and folders"),
         (vec![(WASM.to_owned(), vec![0; large])], "bytes together"),
     ] {

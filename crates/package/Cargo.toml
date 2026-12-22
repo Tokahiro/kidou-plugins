@@ -14,8 +14,8 @@ publish = false
 ring = "plumbing"
 
 [dependencies]
-# The versions Kidō's build holds too: another one, or another backend of flate2, changes the
-# bytes of every package.
+# flate2 decides the bytes of every package, also by its backend. `cargo xtask check` here and
+# kidouplug's tests in Kidō's repository hold them to the packages on the list.
 flate2 = "1.1.10"
 sha2 = "0.11"
 tar = { version = "0.4.46", default-features = false }

@@ -2,6 +2,7 @@
 //! writes it for `kidouplug pack` and for this repository's packer, and Kidō unpacks only what
 //! [`fit`] and the caps here allow.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::io;
 
@@ -45,8 +46,8 @@ pub fn fit(name: &str) -> bool {
 /// The package file of the manifest `manifest` and the plugin's other files `files`, each by its
 /// path with `/` between its parts. It holds the manifest first and then the files, by name at
 /// each level, each folder before what it holds. The same files give the same bytes. Refuses
-/// what Kidō does not unpack: a name that does not [`fit`], more than [`MAX_ENTRIES`] files and
-/// folders, and more than [`MAX_UNPACKED`] bytes.
+/// what Kidō does not unpack: a name that does not [`fit`], two paths that Windows takes as one,
+/// more than [`MAX_ENTRIES`] files and folders, and more than [`MAX_UNPACKED`] bytes.
 pub fn pack(manifest: Vec<u8>, mut files: Vec<(String, Vec<u8>)>) -> Result<Vec<u8>, String> {
     files.sort_by(|(one, _), (other, _)| one.split('/').cmp(other.split('/')));
     let mut entries = vec![(MANIFEST.to_owned(), Some(manifest))];
@@ -64,6 +65,13 @@ pub fn pack(manifest: Vec<u8>, mut files: Vec<(String, Vec<u8>)>) -> Result<Vec<
             }
         }
         entries.push((path, Some(bytes)));
+    }
+    let mut taken = BTreeSet::new();
+    let twice = (entries.iter()).find(|(path, _)| !taken.insert(path.to_ascii_lowercase()));
+    if let Some((path, _)) = twice {
+        return Err(format!(
+            "{path}: a second file or folder of this name on Windows"
+        ));
     }
     let bytes = entries.iter().filter_map(|(_, bytes)| bytes.as_ref());
     let total: u64 = bytes.map(|bytes| bytes.len() as u64).sum();
