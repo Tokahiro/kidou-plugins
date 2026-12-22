@@ -2,24 +2,24 @@
 //! `pack` writes the package of each source whose version has none and lists it, and `to-sign`
 //! writes what the publish step signs.
 //!
-//! The package rules here are those of `kidouplug pack`, and `layouts` runs the check Kidō runs
-//! on a Home layout at the install. Whether a manifest is one Kidō takes is Kidō's check alone.
+//! `kidou-package` writes each package, as it does for `kidouplug pack`, and `layouts` runs the
+//! check Kidō runs on a Home layout at the install. Whether a manifest is one Kidō takes is
+//! Kidō's check alone.
 //!
 //! A plugin with code is built for `wasm32-wasip2` before it is packed. The compiler, the
 //! locked dependencies and the release profile are fixed in this repository, and the cargo home
 //! is written as `/cargo`, so the same source gives the same component on any Linux host.
 
-use std::fmt::Write as _;
 use std::fs;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-use kidou_layout::Files;
+use flate2::read::GzDecoder;
+use kidou_layout::{FOLDER, Files};
+use kidou_package::{MANIFEST, MAX_COMPONENT, MAX_MANIFEST, WASM, fit, sha256};
 use kidou_signature::KIDOU;
-use sha2::{Digest, Sha256};
-use tar::{Archive, Builder, EntryType, Header};
+use tar::Archive;
 use toml_edit::{DocumentMut, Table, value};
 
 /// Where Kidō reads a package of this repository.
@@ -28,7 +28,7 @@ pub const PACKAGES: &str = "https://raw.githubusercontent.com/Tokahiro/kidou-plu
 /// Each category whose plugins have their source here: its name, the folder that holds them,
 /// one folder per plugin named by its id, and what a plugin of it brings beside its manifest.
 pub const SOURCES: [(&str, &str, Brings); 3] = [
-    ("layout", "layouts", Brings::Folder(kidou_layout::FOLDER)),
+    ("layout", "layouts", Brings::Layout),
     ("device", "devices", Brings::Code),
     ("source", "sources", Brings::Code),
 ];
@@ -36,35 +36,19 @@ pub const SOURCES: [(&str, &str, Brings); 3] = [
 /// What a plugin's package holds beside its manifest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Brings {
-    /// A folder of this name, as the source holds it.
-    Folder(&'static str),
+    /// The folder [`FOLDER`], as the source holds it.
+    Layout,
     /// [`WASM`], the component built from the source's crate.
     Code,
 }
 
-/// The name of a plugin's component in its package.
-pub const WASM: &str = "plugin.wasm";
-
-/// The most bytes of a component Kidō reads.
-pub const MAX_COMPONENT: usize = 64 << 20;
-
 /// What a plugin with code is built for.
 const TARGET: &str = "wasm32-wasip2";
-
-/// The most files and folders Kidō unpacks from a package.
-pub const MAX_ENTRIES: usize = 256;
-
-/// The most bytes Kidō unpacks from a package.
-pub const MAX_UNPACKED: usize = 128 << 20;
-
-/// The most bytes of a manifest Kidō reads.
-pub const MAX_MANIFEST: usize = 64 << 10;
 
 /// The longest id Kidō's list takes.
 pub const ID_MAX: usize = 16;
 
 const LIST: &str = "index.toml";
-const MANIFEST: &str = "plugin.toml";
 
 /// A plugin whose source this repository holds.
 #[derive(Debug)]
@@ -85,50 +69,30 @@ impl Source {
         format!("{}-{}.kidouplug", self.id, self.version)
     }
 
-    /// Its package, as `kidouplug pack` writes it: a gzip'd tar of the manifest and what its
-    /// category brings, a component built here or a folder, each file and folder by name and
-    /// each folder before what it holds. The same source gives the same bytes. Refuses what
-    /// Kidō would not unpack: a link, a name that does not fit, a component over
-    /// [`MAX_COMPONENT`] bytes, more than [`MAX_ENTRIES`] entries or [`MAX_UNPACKED`] bytes.
+    /// Its package ([`kidou_package::pack`]): its manifest and what its category brings, a
+    /// component built here or a Home layout's folder.
     pub fn pack(&self) -> Result<Vec<u8>, String> {
-        let manifest = self.folder.join(MANIFEST);
-        let text = fs::read(&manifest).map_err(|why| format!("{}: {why}", manifest.display()))?;
-        if text.len() > MAX_MANIFEST {
-            return Err(format!(
-                "{}: larger than {MAX_MANIFEST} bytes",
-                manifest.display()
-            ));
+        let manifest = capped(&self.folder.join(MANIFEST), MAX_MANIFEST)?;
+        let files = match self.brings {
+            Brings::Code => vec![(WASM.to_owned(), self.component()?)],
+            Brings::Layout => self.layout()?,
+        };
+        kidou_package::pack(manifest, files)
+            .map_err(|why| format!("{}: {why}", self.folder.display()))
+    }
+
+    /// Each file of its Home layout, by its path in the package; refuses what
+    /// [`Files::read`] refuses, and a folder that is a link.
+    fn layout(&self) -> Result<Vec<(String, Vec<u8>)>, String> {
+        let folder = self.folder.join(FOLDER);
+        let at = |why: String| format!("{}: {why}", folder.display());
+        let kind = fs::symlink_metadata(&folder).map_err(|why| at(why.to_string()))?;
+        if !kind.is_dir() {
+            return Err(at("no folder".to_owned()));
         }
-        let mut files = vec![(MANIFEST.to_owned(), Some(text))];
-        match self.brings {
-            Brings::Code => files.push((WASM.to_owned(), Some(self.component()?))),
-            Brings::Folder(brings) => {
-                files.push((brings.to_owned(), None));
-                walk(&self.folder, brings, &mut files)?;
-            }
-        }
-        let bytes = files.iter().filter_map(|(_, bytes)| bytes.as_ref());
-        if files.len() > MAX_ENTRIES || bytes.map(Vec::len).sum::<usize>() > MAX_UNPACKED {
-            return Err(format!(
-                "{}: a package holds at most {MAX_ENTRIES} files and folders, of at most \
-                 {MAX_UNPACKED} bytes together",
-                self.folder.display()
-            ));
-        }
-        let mut tar = Builder::new(GzEncoder::new(Vec::new(), Compression::best()));
-        for (name, bytes) in &files {
-            let mut header = Header::new_gnu();
-            header.set_mtime(0);
-            let (kind, mode, data) = (bytes.as_deref())
-                .map_or((EntryType::Directory, 0o755, &[][..]), |bytes| {
-                    (EntryType::Regular, 0o644, bytes)
-                });
-            header.set_entry_type(kind);
-            header.set_mode(mode);
-            header.set_size(data.len() as u64);
-            (tar.append_data(&mut header, name, data)).map_err(|why| format!("{name}: {why}"))?;
-        }
-        (tar.into_inner().and_then(GzEncoder::finish)).map_err(|why| why.to_string())
+        let files = Files::read(&folder).map_err(at)?;
+        let file = |(name, bytes): (&str, &[u8])| (format!("{FOLDER}/{name}"), bytes.to_vec());
+        Ok(files.entries().map(file).collect())
     }
 
     /// The component of its crate, built by cargo for [`TARGET`] with the release profile and
@@ -154,15 +118,17 @@ impl Source {
             return Err(format!("{}: cargo could not build `{name}`", self.id));
         }
         let file = (target.join(TARGET).join("release")).join(format!("{library}.wasm"));
-        let bytes = fs::read(&file).map_err(|why| format!("{}: {why}", file.display()))?;
-        if bytes.len() > MAX_COMPONENT {
-            return Err(format!(
-                "{}: larger than {MAX_COMPONENT} bytes",
-                file.display()
-            ));
-        }
-        Ok(bytes)
+        capped(&file, MAX_COMPONENT)
     }
+}
+
+/// The bytes of `file`, at most `most`.
+fn capped(file: &Path, most: u64) -> Result<Vec<u8>, String> {
+    let bytes = fs::read(file).map_err(|why| format!("{}: {why}", file.display()))?;
+    if bytes.len() as u64 > most {
+        return Err(format!("{}: larger than {most} bytes", file.display()));
+    }
+    Ok(bytes)
 }
 
 /// The flag that writes the cargo home as `/cargo` in a component, where a dependency's panic
@@ -258,74 +224,6 @@ fn numbers(version: &str) -> Option<[u32; 3]> {
     });
     let numbers = [parts.next()??, parts.next()??, parts.next()??];
     parts.next().is_none().then_some(numbers)
-}
-
-/// Adds the files and folders below `folder`'s `at`, a folder that is no link, to `files`, by
-/// name, each folder before what it holds; a folder with no file below it is left out.
-fn walk(folder: &Path, at: &str, files: &mut Vec<(String, Option<Vec<u8>>)>) -> Result<(), String> {
-    let path = folder.join(at);
-    let unreadable = |why: std::io::Error| format!("{}: {why}", path.display());
-    if !fs::symlink_metadata(&path).map_err(unreadable)?.is_dir() {
-        return Err(format!("{}: no folder", path.display()));
-    }
-    let mut names = Vec::new();
-    for entry in fs::read_dir(&path).map_err(unreadable)? {
-        let entry = entry.map_err(unreadable)?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if !fit(&name) {
-            return Err(format!(
-                "{}: {name:?} is no name a package may hold: only [A-Za-z0-9._-], not starting \
-                 with a dot, and no device name of Windows",
-                path.display()
-            ));
-        }
-        names.push((name, entry.file_type().map_err(unreadable)?));
-    }
-    names.sort_by(|(one, _), (other, _)| one.cmp(other));
-    for (name, kind) in names {
-        let inner = format!("{at}/{name}");
-        let file = folder.join(&inner);
-        if kind.is_dir() {
-            files.push((inner.clone(), None));
-            let held = files.len();
-            walk(folder, &inner, files)?;
-            if files.len() == held {
-                files.pop();
-            }
-        } else if kind.is_file() {
-            let bytes = fs::read(&file).map_err(|why| format!("{}: {why}", file.display()))?;
-            files.push((inner, Some(bytes)));
-        } else {
-            return Err(format!("{}: a link", file.display()));
-        }
-    }
-    Ok(())
-}
-
-/// Whether Kidō unpacks a file or folder of this name: Windows opens a device for a device
-/// name, with any extension.
-fn fit(name: &str) -> bool {
-    let stem = name.split('.').next().unwrap_or_default();
-    let stem = stem.to_ascii_lowercase();
-    let numbered = |device: &str| {
-        (stem.strip_prefix(device)).is_some_and(|rest| matches!(rest.as_bytes(), [b'0'..=b'9']))
-    };
-    let device = matches!(stem.as_str(), "con" | "prn" | "aux" | "nul")
-        || numbered("com")
-        || numbered("lpt");
-    !name.is_empty()
-        && !name.starts_with('.')
-        && (name.bytes()).all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
-        && !device
-}
-
-/// The SHA-256 of `bytes` in lowercase hex, as the list names a package's.
-pub fn sha256(bytes: &[u8]) -> String {
-    let mut sum = String::with_capacity(64);
-    for byte in Sha256::digest(bytes) {
-        let _ = write!(sum, "{byte:02x}");
-    }
-    sum
 }
 
 /// The `api` of the manifest the package `bytes` holds: the interface version its plugin is
@@ -454,7 +352,7 @@ pub fn layouts(root: &Path, drawer: &Path) -> Result<Vec<String>, String> {
         if source.category != "layout" {
             continue;
         }
-        let refused = Files::read(&source.folder.join(kidou_layout::FOLDER))
+        let refused = Files::read(&source.folder.join(FOLDER))
             .map_err(|why| vec![why])
             .and_then(|files| kidou_layout::checked(files, drawer))
             .err();

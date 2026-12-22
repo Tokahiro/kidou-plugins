@@ -74,9 +74,9 @@ fn served(name: &str) -> Option<&'static str> {
 }
 
 /// The version of Kidō a [`Record`] names: the full name of Kidō's package, `package`, which
-/// changes with each update, or this build's version where Kidō runs unpackaged.
-pub fn version(package: Option<String>) -> String {
-    package.unwrap_or_else(|| format!("unpackaged {}", env!("CARGO_PKG_VERSION")))
+/// changes with each update, or `build`, the version of Kidō's build, where it runs unpackaged.
+pub fn version(package: Option<String>, build: &str) -> String {
+    package.unwrap_or_else(|| format!("unpackaged {build}"))
 }
 
 /// Runs `future` to its end on this thread. The compiler's futures are only asynchronous where

@@ -5,7 +5,8 @@ use std::fs;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use xtask::{MAX_ENTRIES, PACKAGES, check, layouts, pack_new, sha256, sources, to_sign, unlisted};
+use kidou_package::{MAX_ENTRIES, sha256};
+use xtask::{PACKAGES, check, layouts, pack_new, sources, to_sign, unlisted};
 
 const LIST: &str = r#"# The list.
 
@@ -168,7 +169,8 @@ fn check_names_what_differs() {
             "too-many-files",
             |root| {
                 fs::write(root.join("layouts/lamp/plugin.toml"), manifest("1.1.0")).unwrap();
-                for at in 0..MAX_ENTRIES {
+                // Beside the manifest, the folder and `layout.slint`, one more than fits.
+                for at in 0..MAX_ENTRIES - 2 {
                     fs::write(root.join(format!("layouts/lamp/layout/{at}.svg")), "").unwrap();
                 }
             },

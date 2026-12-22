@@ -1930,6 +1930,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kidou-package"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "sha2",
+ "tar",
+]
+
+[[package]]
 name = "kidou-plugin-igdb"
 version = "0.0.0"
 dependencies = [
@@ -4663,8 +4672,8 @@ version = "0.0.0"
 dependencies = [
  "flate2",
  "kidou-layout",
+ "kidou-package",
  "kidou-signature",
- "sha2",
  "tar",
  "toml_edit",
  "wit-parser",
