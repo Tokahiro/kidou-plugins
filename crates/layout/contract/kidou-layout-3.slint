@@ -139,9 +139,9 @@ export struct LayoutTheme {
     // The Library's symbol, on the card of an empty library. It and `world-symbol` are images of
     // no width where the player turned symbols off.
     library-symbol: image,
-    // Whether glass is clear; false under Weniger Transparenz, where it is a matte block: its top
-    // face from `glass-block-top` to `glass-block-bottom`, its front face below it from
-    // `glass-block-front-from` to `glass-block-front-to`.
+    // Whether glass is clear; false with the setting Glas or Windows' transparency effects off,
+    // where it is a matte block: its top face from `glass-block-top` to `glass-block-bottom`, its
+    // front face below it from `glass-block-front-from` to `glass-block-front-to`.
     glass-clear: bool,
     glass-block-top: color,
     glass-block-bottom: color,
@@ -158,6 +158,14 @@ export struct LayoutTheme {
     glass-capsule-to: color,
     glass-panel-from: color,
     glass-panel-to: color,
+    // The lights of clear glass's still rim, from top left to bottom right.
+    glass-rim-start: color,
+    glass-rim-mid: color,
+    glass-rim-low: color,
+    glass-rim-end: color,
+    // How far clear glass blurs what lies beneath it, as CSS's blur(): 0 unless the player turns
+    // Transparenz down toward frosted glass, while sharp art lies behind the layout.
+    glass-blur: length,
     // The opacity of a tile Home dims, and of the art while a panel covers it.
     opacity-dimmed-tile: float,
     opacity-dock-art: float,

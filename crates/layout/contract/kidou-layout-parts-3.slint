@@ -224,29 +224,36 @@ component BlockShadow {
 }
 
 // Home's glass: where glass is clear, its gradient under one still rim lit from the top left, a
-// capsule's edge bending what lies beneath it as thick glass does; else Home's matte block, as under
-// Weniger Transparenz. Set its `border-radius`; what it holds lies over the rim.
+// capsule's edge bending what lies beneath it as thick glass does, and all of it blurring that as
+// far as the player's Transparenz says; else Home's matte block, as with Glas off. Set its
+// `border-radius`; what it holds lies over the rim.
 export component Glass inherits Rectangle {
     in property <LayoutTheme> theme;
     // Whether a block casts its near and deep shadow. Leave it off where the size moves, as each
     // size is blurred anew, and over a `Ring`, which the shadow would cover.
     in property <bool> shadow;
     in property <GlassKind> kind: GlassKind.panel;
+    // Whether anything sharp lies beneath it, which it blurs below Transparenz's default. Turn it
+    // off over a ground of your own: each blur costs time in every frame, and reads what lies
+    // round the glass too.
+    in property <bool> sharp: true;
 
     property <bool> clear: root.theme.glass-clear;
     property <length> bezel: min(root.theme.glass-bezel, root.width / 2, root.height / 2);
     property <length> refraction: root.bezel * root.theme.glass-refraction;
+    property <length> blurred: root.sharp ? root.theme.glass-blur : 0px;
     // How high a block's front face shows below its top face: less where what it holds reaches
     // nearer its foot.
     in property <length> front: min((root.kind == GlassKind.capsule ? 9 : 14) * root.theme.unit,
         root.height / 7);
 
-    if root.clear && root.kind == GlassKind.capsule: Rectangle {
+    if root.clear && (root.kind == GlassKind.capsule || root.blurred > 0px): Rectangle {
         width: 100%;
         height: 100%;
         border-radius: root.border-radius;
+        backdrop-blur: root.blurred;
         // Kidō's lens shader, which Home registers under this name.
-        backdrop-shader: "lens";
+        backdrop-shader: root.kind == GlassKind.capsule ? "lens" : "";
         backdrop-reach: root.refraction * (1 + root.theme.glass-dispersion);
         backdrop-param-1: root.refraction / 1px;
         backdrop-param-2: root.bezel / 1px;
@@ -269,8 +276,9 @@ export component Glass inherits Rectangle {
         height: 100%;
         border-radius: root.border-radius;
         border-width: 1.5 * root.theme.unit;
-        border-color: @linear-gradient(135deg, #ffffffd9 0%, #ffffff2e 28%, #ffffff0d 60%,
-            #ffffff38 100%);
+        border-color: @linear-gradient(135deg, root.theme.glass-rim-start 0%,
+            root.theme.glass-rim-mid 28%, root.theme.glass-rim-low 60%,
+            root.theme.glass-rim-end 100%);
     }
 
     // The block's shadow, its front face, whose foot alone shows, and over it its top face with
