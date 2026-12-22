@@ -233,20 +233,25 @@ export component Glass inherits Rectangle {
     // size is blurred anew, and over a `Ring`, which the shadow would cover.
     in property <bool> shadow;
     in property <GlassKind> kind: GlassKind.panel;
+    // Whether anything sharp lies beneath it, which it blurs below Transparenz's default. Turn it
+    // off over a ground of your own: each blur costs time in every frame, and reads what lies
+    // round the glass too.
+    in property <bool> sharp: true;
 
     property <bool> clear: root.theme.glass-clear;
     property <length> bezel: min(root.theme.glass-bezel, root.width / 2, root.height / 2);
     property <length> refraction: root.bezel * root.theme.glass-refraction;
+    property <length> blurred: root.sharp ? root.theme.glass-blur : 0px;
     // How high a block's front face shows below its top face: less where what it holds reaches
     // nearer its foot.
     in property <length> front: min((root.kind == GlassKind.capsule ? 9 : 14) * root.theme.unit,
         root.height / 7);
 
-    if root.clear && (root.kind == GlassKind.capsule || root.theme.glass-blur > 0px): Rectangle {
+    if root.clear && (root.kind == GlassKind.capsule || root.blurred > 0px): Rectangle {
         width: 100%;
         height: 100%;
         border-radius: root.border-radius;
-        backdrop-blur: root.theme.glass-blur;
+        backdrop-blur: root.blurred;
         // Kidō's lens shader, which Home registers under this name.
         backdrop-shader: root.kind == GlassKind.capsule ? "lens" : "";
         backdrop-reach: root.refraction * (1 + root.theme.glass-dispersion);
