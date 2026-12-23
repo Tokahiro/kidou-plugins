@@ -26,6 +26,7 @@ CI checks that the list, the packages and the sources fit each other, and that t
 For a plugin with code it first builds the component, `plugin.wasm`, for `wasm32-wasip2`.
 The compiler, the dependencies and the release profile are fixed here, so the same source gives the same package.
 A new compiler or dependency can change the component, and CI then asks for a new version of the plugin.
+So Dependabot leaves the crates the plugins are built from alone, and a plugin's next version takes their updates.
 The build writes the cargo home as `/cargo`, so any Linux host gives the same component.
 A Windows build still writes its paths with backslashes, so on Windows the check builds a plugin with code but doesn't compare it with its package: CI does.
 CI also runs the check Kidō runs on a Home layout at the install, from [`crates/layout/`](crates/layout), which is the code Kidō itself builds.
@@ -42,6 +43,7 @@ Players get it the next time they open "Add plugins".
 A new plugin also needs its `[[plugin]]` entry in `index.toml`, with its `id`, `name`, `category` and `about` only: CI adds `version`, `api`, `package`, `sha256` and `signature`.
 Kidō offers a listed plugin only where it runs the plugin's `api`.
 Until it has that entry, CI checks and builds the source, and writes no package.
+A new plugin with code also needs its folder in `members` of the root [`Cargo.toml`](Cargo.toml).
 
 Run the same check yourself with a Rust toolchain. It builds Slint's compiler, which on Linux needs fontconfig's development files (`libfontconfig-dev`):
 

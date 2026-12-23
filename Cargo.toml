@@ -1,6 +1,17 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "devices/*", "sources/*", "xtask"]
+# By name, not `crates/*`: Kidō has this repository as a submodule and builds crates/ from it, and
+# Dependabot, reading Kidō's crates, looks for a pattern's folders in Kidō's own crates/ and stops.
+members = [
+    "crates/layout",
+    "crates/package",
+    "crates/signature",
+    "devices/onexconsole",
+    "sources/igdb",
+    "sources/pcgamingwiki",
+    "sources/steamgriddb",
+    "xtask",
+]
 
 [workspace.package]
 edition = "2024"
