@@ -22,7 +22,7 @@ i-slint-core = { version = "=1.19.0", default-features = false, features = ["svg
 png = "0.18"
 # The elements and links of a layout's SVG, checked before Slint's SVG reader opens it.
 roxmltree = "0.21"
-base64 = "0.22"
+base64 = "0.23"
 slint-interpreter = { version = "=1.19.0", default-features = false, features = ["compat-1-18", "internal"] }
 sha2 = "0.11"
 # The addresses of the layout's files, which Slint's compiler and resource mapper take.
