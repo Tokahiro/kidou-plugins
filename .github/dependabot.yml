@@ -10,13 +10,18 @@ updates:
       compatible:
         update-types: [minor, patch]
     ignore:
-      # What the plugins with code are built from: another version changes their packages, so it
-      # comes with a plugin's next version. A security update still opens its own pull request.
+      # What decides the bytes of the packages (wit-parser goes with wit-bindgen): another version
+      # asks for a new version of the plugins, so take these by hand, together. A security update
+      # still opens its own pull request.
+      - dependency-name: flate2
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: serde
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: serde_json
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: wit-bindgen
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: wit-parser
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
 
   # The workflows pin actions to commit hashes; this keeps the hashes and their comments current.

@@ -26,7 +26,8 @@ CI checks that the list, the packages and the sources fit each other, and that t
 For a plugin with code it first builds the component, `plugin.wasm`, for `wasm32-wasip2`.
 The compiler, the dependencies and the release profile are fixed here, so the same source gives the same package.
 A new compiler or dependency can change the component, and CI then asks for a new version of the plugin.
-So Dependabot leaves the crates the plugins are built from alone, and a plugin's next version takes their updates.
+So Dependabot updates the crates that decide a package's bytes only for a security fix ([`dependabot.yml`](.github/dependabot.yml)).
+Take their other updates by hand, together with a new version of each plugin whose package changes.
 The build writes the cargo home as `/cargo`, so any Linux host gives the same component.
 A Windows build still writes its paths with backslashes, so on Windows the check builds a plugin with code but doesn't compare it with its package: CI does.
 CI also runs the check Kidō runs on a Home layout at the install, from [`crates/layout/`](crates/layout), which is the code Kidō itself builds.
