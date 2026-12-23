@@ -20,8 +20,10 @@ component WholeWords inherits Text {
     // height falls with the square of the size.
     property <length> lines-size: root.word-size
         * sqrt(min(1, max(0, root.room / max(1px, lines.preferred-height))));
-    // The share of its lines' height at that size that the room holds, up to all of it.
-    property <float> held: min(1, max(0, root.room / max(1px, fewer.preferred-height)));
+    // The share of its lines' height at that size that the room holds, up to all of it; measured
+    // only where they did not fit before.
+    property <float> held: lines.preferred-height <= root.room
+        ? 1 : min(1, max(0, root.room / max(1px, fewer.preferred-height)));
 
     font-size: max(min(root.size, root.least), root.lines-size * root.held);
     letter-spacing: self.font-size * root.tracking;
