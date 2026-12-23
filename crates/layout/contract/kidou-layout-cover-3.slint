@@ -3,9 +3,80 @@
 
 import { LayoutTheme, LayoutTitleLength } from "kidou-layout-3.slint";
 
+// A name over several lines: where its longest word is wider than a line, or its lines are taller
+// than `room`, all of it is written smaller, so far that both fit, but not under `least`.
+component WholeWords inherits Text {
+    // Its size where it fits.
+    in property <length> size;
+    in property <length> least;
+    in property <length> room;
+    // The space between its letters, as a share of its size.
+    in property <float> tracking;
+
+    // The size at which its longest word fits on a line; a pixel spares the rounding.
+    property <length> word-size: root.size
+        * min(1, max(0, (root.width - 1px) / max(1px, word.min-width)));
+    // The size at which its lines about fill the room: smaller words are also fewer lines, so the
+    // height falls with the square of the size.
+    property <length> lines-size: root.word-size
+        * sqrt(min(1, max(0, root.room / max(1px, lines.preferred-height))));
+    // The share of its lines' height at that size that the room holds, up to all of it; measured
+    // only where they did not fit before.
+    property <float> held: lines.preferred-height <= root.room
+        ? 1 : min(1, max(0, root.room / max(1px, fewer.preferred-height)));
+
+    font-size: max(min(root.size, root.least), root.lines-size * root.held);
+    letter-spacing: self.font-size * root.tracking;
+    wrap: word-wrap;
+    accessible-role: none;
+
+    // The probes, never drawn: the name at its size, whose least width is its longest word's, and
+    // at the two sizes above, for its height. A frame with a place and size of its own keeps them
+    // out of the name's.
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 0px;
+        height: 0px;
+        visible: false;
+
+        word := Text {
+            text: root.text;
+            font-size: root.size;
+            font-weight: root.font-weight;
+            letter-spacing: self.font-size * root.tracking;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+
+        lines := Text {
+            width: root.width;
+            text: root.text;
+            font-size: root.word-size;
+            font-weight: root.font-weight;
+            letter-spacing: self.font-size * root.tracking;
+            line-height-factor: root.line-height-factor;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+
+        fewer := Text {
+            width: root.width;
+            text: root.text;
+            font-size: root.lines-size;
+            font-weight: root.font-weight;
+            letter-spacing: self.font-size * root.tracking;
+            line-height-factor: root.line-height-factor;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+    }
+}
+
 // A game's portrait cover: its art, whose corners come painted, with the title set over art that
 // does not show it; for a game without art, the calm fallback with its title at the bottom left,
-// or for a program, the cover Kidō makes of its icon and colour. The ok dot in a disc at the top
+// or for a program, the cover Kidō makes of its icon and colour; the title is written smaller where
+// its size would break a word or leave the cover. The ok dot in a disc at the top
 // left marks a game that runs, and `badge`, where it is set, the store at the bottom right. A
 // resting cover carries a still gloss. Its shadow, ring and lift are the layout's.
 export component Cover inherits Rectangle {
@@ -31,6 +102,10 @@ export component Cover inherits Rectangle {
     // The made cover's size against the Library's cover of 261 × 392, as its parts scale with it.
     property <float> scale: min(root.width / (261 * root.u), root.height / (392 * root.u));
 
+    // The badge's height: 28, or what its letters need.
+    property <length> badge-letter: 16 * root.u * root.theme.text-scale;
+    property <length> badge-height: max(28 * root.u, root.badge-letter * 1.21);
+
     border-radius: root.radius;
 
     if !root.missing: Image {
@@ -42,17 +117,18 @@ export component Cover inherits Rectangle {
     }
 
     // `title-size` for a short title, 5 and 9 less for longer ones, never under 14.
-    if !root.missing && !root.shows-title: Text {
+    if !root.missing && !root.shows-title: WholeWords {
         x: 16 * root.u;
         width: parent.width - 32 * root.u;
         text: root.title.to-uppercase();
-        font-size: max(14 * root.u, root.title-size
+        size: max(14 * root.u, root.title-size
             - (root.title-length == LayoutTitleLength.long ? 9
                 : root.title-length == LayoutTitleLength.medium ? 5 : 0) * root.u);
+        least: 14 * root.u;
+        room: parent.height - 32 * root.u;
         font-weight: 700;
-        letter-spacing: self.font-size * 0.08;
+        tracking: 0.08;
         line-height-factor: 1.05;
-        wrap: word-wrap;
         horizontal-alignment: center;
         vertical-alignment: center;
         color: root.theme.text;
@@ -99,12 +175,13 @@ export component Cover inherits Rectangle {
                 }
             }
 
-            if root.scale >= 15 / 24: Text {
+            if root.scale >= 15 / 24: WholeWords {
                 text: root.title;
-                font-size: max(15 * root.u, 24 * root.u * root.scale) * root.theme.text-scale;
+                size: max(15 * root.u, 24 * root.u * root.scale) * root.theme.text-scale;
+                least: 15 * root.u;
+                room: root.height - (128 + 22 + 2 * 24) * root.u * root.scale;
                 font-weight: 600;
                 line-height-factor: 1.2;
-                wrap: word-wrap;
                 horizontal-alignment: center;
                 color: root.theme.text;
                 accessible-role: none;
@@ -117,28 +194,40 @@ export component Cover inherits Rectangle {
         background: root.theme.missing-art;
     }
 
-    if root.fallback && root.theme.world-symbol.width > 0: Image {
-        x: (parent.width - self.width) / 2;
-        y: parent.height * 0.38 - self.height / 2;
-        width: max(24 * root.u, parent.width * 0.3);
-        height: self.width;
-        source: root.theme.world-symbol;
-        colorize: root.theme.muted;
-        accessible-role: none;
-    }
+    // The world symbol makes room for a title that would reach it, and goes where there is none.
+    if root.fallback: Rectangle {
+        property <length> head: root.running ? 44 * root.u : 0px;
 
-    if root.fallback: Text {
-        x: 18 * root.u;
-        y: parent.height - self.height - 48 * root.u;
-        width: parent.width - 36 * root.u;
-        height: self.preferred-height;
-        text: root.title;
-        font-size: root.fallback-size;
-        font-weight: 500;
-        line-height-factor: 1.15;
-        wrap: word-wrap;
-        color: root.theme.text;
-        accessible-role: none;
+        if root.theme.world-symbol.width > 0: Image {
+            property <length> rest: parent.height * 0.38 - self.height / 2;
+
+            x: (parent.width - self.width) / 2;
+            y: min(self.rest, name.y - self.height - 8 * root.u);
+            visible: self.y == self.rest || self.y >= parent.head + 10 * root.u;
+            width: max(24 * root.u, parent.width * 0.3);
+            height: self.width;
+            source: root.theme.world-symbol;
+            colorize: root.theme.muted;
+            accessible-role: none;
+        }
+
+        name := WholeWords {
+            // What the title keeps free under it, for the badge.
+            property <length> foot: max(48 * root.u, 20 * root.u + root.badge-height);
+
+            x: 18 * root.u;
+            y: parent.height - self.height - self.foot;
+            width: parent.width - 36 * root.u;
+            height: self.preferred-height;
+            text: root.title;
+            size: root.fallback-size;
+            least: 15 * root.u;
+            room: parent.height - self.foot - parent.head - 10 * root.u;
+            font-weight: 500;
+            line-height-factor: 1.15;
+            color: root.theme.text;
+            accessible-role: none;
+        }
     }
 
     // A highlight at the upper left, which fades out before its own edges, and a diagonal sheen.
@@ -179,7 +268,7 @@ export component Cover inherits Rectangle {
         x: parent.width - self.width - 10 * root.u;
         y: parent.height - self.height - 10 * root.u;
         width: label.preferred-width + 2 * self.pad;
-        height: 28 * root.u;
+        height: root.badge-height;
         border-radius: self.height / 2;
         background: #000000a8;
 
@@ -196,7 +285,7 @@ export component Cover inherits Rectangle {
             x: parent.pad;
             width: self.preferred-width;
             text: root.badge;
-            font-size: 16 * root.u * root.theme.text-scale;
+            font-size: root.badge-letter;
             font-weight: 700;
             letter-spacing: self.font-size * 0.08;
             color: root.theme.text;
