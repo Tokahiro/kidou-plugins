@@ -42,6 +42,8 @@ The same pull request removes every `signature` line from `index.toml`, so the n
 Players get it the next time they open "Add plugins".
 
 A new plugin also needs its `[[plugin]]` entry in `index.toml`, with its `id`, `name`, `category` and `about` only: CI adds `version`, `api`, `package`, `sha256` and `signature`.
+Write `about` as one line in English and in German, `about = { en = "…", de = "…" }`: Kidō shows the one in its language.
+Write the German as a German would say it, not as a translation of the English.
 Kidō offers a listed plugin only where it runs the plugin's `api`.
 Until it has that entry, CI checks and builds the source, and writes no package.
 A new plugin with code also needs its folder in `members` of the root [`Cargo.toml`](Cargo.toml).
