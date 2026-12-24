@@ -50,7 +50,7 @@ name = "Schattenspiel"
 category = "layout"
 api = "3.1.0"
 version = "1.2.2"
-about = { en = "Home layout: the art framed by page lanes at both edges", de = "Startseite: das Spielbild mit den Seiten als Bahnen an beiden Rändern" }
+about = { en = "Home layout: the art framed by page lanes at both edges", de = "Startseite: das Spielbild, links und rechts eingerahmt von Seitenbahnen" }
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shadowplay-1.2.2.kidouplug"
 sha256 = "65dfdac5ec00d323494059ce326f45ac60a219513a659746791bfddb9f79f734"
 signature = "13f0cedd25072fa55775cd90fe5db5094cd9202983613b30eac9f7c083b019828b75c5c37cef9a576fda066c0fe4816b47e5aa3b7554e327223d20b7cb673607"
@@ -103,7 +103,7 @@ signature = "0a3b484e6cb01a0e3741700ebe8f0287e9e6b9ffbb364a1d80545d97da593005a23
 id = "igdb"
 name = "IGDB"
 category = "source"
-about = { en = "How long a game takes to beat, from IGDB, with your own Twitch app", de = "Wie lange ein Spiel dauert, von IGDB, mit deiner eigenen Twitch-App" }
+about = { en = "How long a game takes to beat, from IGDB, with your own Twitch app", de = "Spieldauer aus IGDB, mit deiner eigenen Twitch-App" }
 version = "1.0.1"
 api = "2.0.0"
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/igdb-1.0.1.kidouplug"
