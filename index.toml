@@ -83,10 +83,10 @@ name = "PCGamingWiki"
 category = "source"
 api = "2.0.0"
 about = { en = "Game facts from PCGamingWiki, CC BY-NC-SA 3.0", de = "Spielinfos von PCGamingWiki, CC BY-NC-SA 3.0" }
-version = "1.0.1"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/pcgamingwiki-1.0.1.kidouplug"
-sha256 = "fec08052011486378d02389631cf7c01d018a7c91e9c59710ae3a275d78e5d6a"
-signature = "5edf286ef8357f3b5d9b715686a3b1738357529acc34924a49a2a25ae3a0e67e038c089563e501a6c0f72794362be8bb53ca7589754fcb51c0fc46d13d21b40b"
+version = "1.0.2"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/pcgamingwiki-1.0.2.kidouplug"
+sha256 = "d20a3d7c067fb65f50b72adacb456fc2741cab5265045d7f69441deddc5f3c52"
+signature = "b14daf783c32370845e1bf0719df6bb3db518206d39b20bf359f37aa3aa82daa6889f4356d1f46caa08961304dc455fcc31a072c0c3c2aa04c0d100682655e04"
 
 [[plugin]]
 id = "steamgriddb"
