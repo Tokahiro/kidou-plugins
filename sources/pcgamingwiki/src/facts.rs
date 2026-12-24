@@ -1,7 +1,9 @@
 //! The facts a player of a handheld asks about, read from a game's PCGamingWiki page and worded
 //! as Kidō's game page words them, under the heading „PCGamingWiki“ Kidō gives the plugin's rows.
-//! The last row credits the wiki as its licence asks: the licence, that the facts are shortened,
-//! and the page they come from (<https://www.pcgamingwiki.com/wiki/PCGamingWiki:Copyrights>).
+//! The last two rows, with no label, credit the wiki as its licence asks of who passes its words on
+//! (<https://www.pcgamingwiki.com/wiki/PCGamingWiki:Copyrights>): the licence, then that the facts
+//! are shortened and the page they come from. Kidō shows the first beside that heading, and has no
+//! room for the second.
 
 use crate::api;
 use crate::wikitext::{first_arguments, template};
@@ -12,7 +14,7 @@ pub enum Language {
     German,
 }
 
-/// A row of facts, as `kidou:source`'s `fact`.
+/// A row of facts, as `kidou:source`'s `fact`; the credit's label is empty.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Row {
     pub label: String,
@@ -102,15 +104,15 @@ pub fn rows(page_id: u64, page: &str, language: Language) -> Vec<Row> {
     );
     add("Engine", "Engine", engines(page));
     if !rows.is_empty() {
-        let (label, shortened) = if de {
-            ("Lizenz", "gekürzt")
-        } else {
-            ("License", "shortened")
-        };
-        rows.push(Row {
-            label: label.to_owned(),
-            value: format!("CC BY-NC-SA 3.0, {shortened}, {}", api::page(page_id)),
-        });
+        let shortened = if de { "gekürzt" } else { "shortened" };
+        let credit = [
+            "CC BY-NC-SA 3.0".to_owned(),
+            format!("{shortened}, {}", api::page(page_id)),
+        ];
+        rows.extend(credit.map(|value| Row {
+            label: String::new(),
+            value,
+        }));
     }
     rows
 }

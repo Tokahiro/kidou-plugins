@@ -21,10 +21,8 @@ fn hades_ii_s_facts_in_english_and_german() {
             ("HDR", "No"),
             ("Cloud saves", "Steam, Epic, Xbox"),
             ("Engine", "The Forge"),
-            (
-                "License",
-                "CC BY-NC-SA 3.0, shortened, pcgamingwiki.com/?curid=183626"
-            ),
+            ("", "CC BY-NC-SA 3.0"),
+            ("", "shortened, pcgamingwiki.com/?curid=183626"),
         ]
     );
     assert_eq!(
@@ -36,10 +34,8 @@ fn hades_ii_s_facts_in_english_and_german() {
             ("HDR", "Nein"),
             ("Cloud-Spielstände", "Steam, Epic, Xbox"),
             ("Engine", "The Forge"),
-            (
-                "Lizenz",
-                "CC BY-NC-SA 3.0, gekürzt, pcgamingwiki.com/?curid=183626"
-            ),
+            ("", "CC BY-NC-SA 3.0"),
+            ("", "gekürzt, pcgamingwiki.com/?curid=183626"),
         ]
     );
 }
@@ -59,7 +55,7 @@ fn a_page_without_facts_gets_no_credit() {
 fn one(page: &str, language: Language) -> Vec<(String, String)> {
     let rows = rows(1, page, language);
     (rows.into_iter())
-        .filter(|row| row.label != "License" && row.label != "Lizenz")
+        .filter(|row| !row.label.is_empty())
         .map(|row| (row.label, row.value))
         .collect()
 }

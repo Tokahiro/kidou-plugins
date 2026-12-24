@@ -94,7 +94,7 @@ fn a_steam_game_is_found_by_its_id_and_its_page_read() {
     http.answer(PAGE_HADES, ok(&hades_page()));
     let rows = about(&mut http, &ask("steam", "1145350", "Hades 2")).unwrap();
     assert_eq!(rows.first().map(|row| row.value.as_str()), Some("Full"));
-    assert_eq!(rows.len(), 7);
+    assert_eq!(rows.len(), 8);
     assert_eq!(http.urls(), [LOOKUP_STEAM, PAGE_HADES]);
     for (_, headers) in &http.asked {
         assert!(
@@ -126,7 +126,7 @@ fn a_game_of_another_store_is_found_by_its_title() {
     let mut http = FakeHttp::default();
     http.answer(PAGE_HADES, ok(&hades_page()));
     let rows = about(&mut http, &ask("xbox", "9PCR3Z2MSM4T", "Hades II")).unwrap();
-    assert_eq!(rows.len(), 7);
+    assert_eq!(rows.len(), 8);
     assert_eq!(http.urls(), [PAGE_HADES]);
 }
 

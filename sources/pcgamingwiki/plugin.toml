@@ -1,7 +1,7 @@
 id = "pcgamingwiki"
 name = "PCGamingWiki"
 badge = "PCGW"
-version = "1.0.1"
+version = "1.0.2"
 author = "Kidō"
 homepage = "https://www.pcgamingwiki.com"
 category = "source"

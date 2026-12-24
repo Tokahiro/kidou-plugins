@@ -27,7 +27,11 @@ interface types {
     /// `titled`: the picture shows the game's title, so Kidō draws none over it.
     record art { kind: art-kind, url: string, titled: bool }
 
-    /// A row of facts on the game's page: its label and its value, in the language asked for.
+    /// A row of facts on the game's page: its label and its value, in the language asked for. The
+    /// page has room for a few, so the first ones count most. Rows with an empty label credit the
+    /// source: the page shows the first of them, such as the licence of the facts in a few
+    /// words, beside the plugin's name, however many facts it leaves out. Kidō reads 12 rows at
+    /// most, the credit among them.
     record fact { label: string, value: string }
 
     record found { art: list<art>, facts: list<fact> }
