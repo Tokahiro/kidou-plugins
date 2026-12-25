@@ -27,11 +27,11 @@ id = "dreamscape"
 name = "Traumbild"
 category = "layout"
 api = "3.1.0"
-version = "1.2.1"
+version = "1.2.2"
 about = { en = "Home layout: a row of large square covers under the game's art", de = "Startseite: eine Reihe großer, quadratischer Cover unter dem Spielbild" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/dreamscape-1.2.1.kidouplug"
-sha256 = "caa07b0f4aa304d3f62ea5bb811a11a8a6763364fef6a8de02bc61851a1d0b81"
-signature = "bc2eac574a7f2a8d4e7bce51a2a20809f8411189422bde59dfc14add459e3c890c02de4b909d77d53ef086455fb4597fca5b4b28f6fb3a62e715c51bbfae7500"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/dreamscape-1.2.2.kidouplug"
+sha256 = "c74545d30934fd358534bf8a8cd39c01e03c1a9caa50a9e07202f3e1f90c17e6"
+signature = "19596175e5b0ecc881a32a2a18f76b64b0dc91585e6bf6aec139ea9964bf78be873382268098cb789998cba336695300264aa1840a9cd38f1d6c56b7fd1b4e02"
 
 [[plugin]]
 id = "procession"
