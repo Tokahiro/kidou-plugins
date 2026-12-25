@@ -21,7 +21,8 @@
 //
 // `stage` is the focused game's cover, its corners painted at a radius of 18 canvas px, at
 // 420 × 630 canvas px, or 357 × 536 and 462 × 693 at the Kartengröße Normal and Sehr groß: one
-// transparent pixel until it arrived. `empty` is true while the library has no game: the layout
+// transparent pixel until it arrived, and always on a layout with `scroll = "row"`, which has no
+// such cover. `empty` is true while the library has no game: the layout
 // draws a card with `empty-words` in place of its row. `tabs` are the names of the tabs over the row, which LT and
 // RT step, worded in the player's language, and `tab` the chosen one; none on a layout whose
 // manifest names no tabs.
