@@ -35,7 +35,8 @@ scroll = "stage"      # stage | row: Kidō slides the row, or the layout scrolls
 | Property | Holds |
 | --- | --- |
 | `tiles`, `focused`, `zone` | The row's games, the focused one, and where the focus is |
-| `stage`, `hero` | The focused game's cover, and its title, tagline and facts |
+| `stage` | The focused game's cover at its large size, with `scroll = "stage"` only |
+| `hero` | The focused game's title, tagline and facts |
 | `tabs`, `tab` | The tabs' names in the player's language, and the chosen one |
 | `empty`, `empty-words` | Whether the library has no game yet, and the words for that card |
 | `theme` | The look's colours, the text scale, the card size and the edges to keep content between |
