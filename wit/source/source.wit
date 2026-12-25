@@ -12,7 +12,9 @@ interface types {
     variant value { switch(bool), choice(string), text(string) }
     record setting { key: string, value: value }
 
-    /// The game asked about: its store's id, its key in that store, and its title.
+    /// The game asked about: its store's id, its key in that store, and its title. The
+    /// store is one of Kidō's, such as `steam` or `gog`, or a store plugin's id. The games of
+    /// `gog_plugin`, Kidō's GOG Galaxy plugin, have the keys of `gog`: GOG's product ids.
     record game { store: string, key: string, title: string }
 
     /// Which of the game's pictures a piece of art is: Home's square tile, the Library's cover,

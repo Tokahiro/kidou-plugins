@@ -60,7 +60,7 @@ pub fn token_form(credentials: &Credentials) -> String {
 pub fn source(store: &str) -> Option<u16> {
     match store {
         "steam" => Some(1),
-        "gog" => Some(5),
+        "gog" | "gog_plugin" => Some(5),
         _ => None,
     }
 }
@@ -218,6 +218,7 @@ mod tests {
     fn steam_and_gog_alone_have_an_igdb_source() {
         assert_eq!(source("steam"), Some(1));
         assert_eq!(source("gog"), Some(5));
+        assert_eq!(source("gog_plugin"), Some(5));
         assert_eq!(source("epic"), None);
         assert_eq!(source("Steam"), None);
     }

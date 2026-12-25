@@ -6,6 +6,7 @@ use super::{
 fn steam_and_gog_alone_have_an_id_field() {
     assert_eq!(id_field("steam"), Some("steamappid"));
     assert_eq!(id_field("gog"), Some("gogid"));
+    assert_eq!(id_field("gog_plugin"), Some("gogid"));
     assert_eq!(id_field("epic"), None);
     assert_eq!(id_field("Steam"), None);
 }
