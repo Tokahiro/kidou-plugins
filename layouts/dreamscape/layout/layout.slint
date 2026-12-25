@@ -14,12 +14,15 @@ import {
 
 // The row's covers at the Kartengröße and the words' place, in canvas px.
 global Sizes {
-    // The cover's foot above the canvas's bottom: clear of Home's hint band with the ring's reach.
+    // The cover's foot above the canvas's bottom, without the television's lift: clear of Home's
+    // hint band with the ring's reach.
     out property <float> foot: 140;
-    // The words' room: from 136 under the top to 36 over the row, its words 40 over its foot.
+    // The words' room: from 136 under the top to 36 over the row, its words 40 over its foot, or
+    // lower where the title would not get the height of a line.
     out property <float> words-top: 136;
     out property <float> words-gap: 36;
     out property <float> words-foot: 40;
+    out property <float> title-line: 78;
     out property <float> words-width: 1180;
 
     public pure function width(cards: LayoutCardSize) -> float {
@@ -64,9 +67,19 @@ export component Layout {
     property <bool> in-row: root.zone == LayoutZone.row;
     property <float> pitch: Sizes.pitch(root.theme.cards);
     // The row's top, and the bottom of the words' room over it.
-    property <length> row-top: root.height
+    property <length> row-top: root.height - root.theme.safe-lift
         - (Sizes.foot + Sizes.height(root.theme.cards)) * root.u;
     property <length> words-bottom: root.row-top - Sizes.words-gap * root.u;
+    // What the facts and the capsules leave of it for the kicker and the title. The kicker goes
+    // where the title would get less than a line, as large words over the largest covers on a
+    // television leave it.
+    property <length> title-room: root.words-bottom - Sizes.words-top * root.u
+        - facts.preferred-height - root.actions-height - 2 * words.spacing;
+    property <length> kicker-room: kicker-line.preferred-height + words.spacing;
+    property <bool> kicker-shown: root.title-room - root.kicker-room >= Sizes.title-line * root.u;
+    property <length> left-room: root.title-room - (root.kicker-shown ? root.kicker-room : 0px);
+    property <length> words-foot: clamp(root.left-room - Sizes.title-line * root.u, 0px,
+        Sizes.words-foot * root.u);
     // The whole covers from the left margin to the right edge; the row scrolls once the focus
     // passes the last of them.
     property <int> shown: max(1, floor((root.width - root.theme.canvas-margin) / root.u
@@ -125,16 +138,25 @@ export component Layout {
         }
     }
 
+    // Read only for its height, the kicker's.
+    kicker-line := Text {
+        visible: false;
+        text: "X";
+        font-size: 18 * root.u * root.theme.text-scale;
+        font-weight: 600;
+        accessible-role: none;
+    }
+
     // The game's words at the foot of their room, Home's capsules last.
     words := VerticalLayout {
         visible: root.hero.shown;
         x: root.theme.canvas-margin;
-        y: root.words-bottom - Sizes.words-foot * root.u - self.height;
+        y: root.words-bottom - root.words-foot - self.height;
         width: min(Sizes.words-width * root.u, root.width - 2 * root.theme.canvas-margin);
         height: self.preferred-height;
         spacing: 14 * root.u;
 
-        kicker := Kicker {
+        if root.kicker-shown: Kicker {
             theme: root.theme;
             text: root.hero.kicker;
         }
@@ -143,9 +165,7 @@ export component Layout {
             theme: root.theme;
             text: root.hero.title;
             logo: root.hero.logo;
-            room: root.words-bottom - Sizes.words-top * root.u - Sizes.words-foot * root.u
-                - kicker.preferred-height - facts.preferred-height - root.actions-height
-                - 3 * parent.spacing;
+            room: root.left-room - root.words-foot;
         }
 
         facts := Facts {
