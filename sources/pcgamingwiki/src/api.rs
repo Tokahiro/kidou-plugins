@@ -12,7 +12,7 @@ pub const API: &str = "https://www.pcgamingwiki.com/w/api.php";
 
 /// The User-Agent the API asks of an automated client: its own name and where to reach its
 /// makers. A generic one can be refused. Its version is the manifest's.
-pub const AGENT: &str = "Kidou-PCGamingWiki/1.0.2 (+https://github.com/Tokahiro/kidou-plugins)";
+pub const AGENT: &str = "Kidou-PCGamingWiki/1.0.3 (+https://github.com/Tokahiro/kidou-plugins)";
 
 /// The longest page title sent, in bytes. MediaWiki's own limit is 255.
 const TITLE_MAX: usize = 255;
@@ -22,7 +22,7 @@ const TITLE_MAX: usize = 255;
 pub fn id_field(store: &str) -> Option<&'static str> {
     match store {
         "steam" => Some("steamappid"),
-        "gog" => Some("gogid"),
+        "gog" | "gog_plugin" => Some("gogid"),
         _ => None,
     }
 }

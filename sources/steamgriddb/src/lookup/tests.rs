@@ -568,20 +568,23 @@ fn an_answer_that_is_not_json_fails() {
 
 #[test]
 fn a_gog_game_is_found_by_its_id_and_its_art_by_steamgriddbs_own() {
-    let mut rig = Rig::new();
-    rig.answer(&format!("{API}/games/gog/1207658924"), ok("game-gog.json"));
-    rig.answer(&square("game", "5247"), ok("grids-square.json"));
-    let found = rig.gog("1207658924", "Another Title", &[Kind::Square]);
-    assert_eq!(names(&found).len(), 3);
-    assert_eq!(
-        rig.urls(),
-        [
-            "https://www.steamgriddb.com/api/v2/games/gog/1207658924".to_owned(),
-            "https://www.steamgriddb.com/api/v2/grids/game/5247\
-             ?dimensions=512x512,1024x1024&types=static&nsfw=false&humor=false"
-                .to_owned(),
-        ]
-    );
+    for store in ["gog", "gog_plugin"] {
+        let mut rig = Rig::new();
+        rig.answer(&format!("{API}/games/gog/1207658924"), ok("game-gog.json"));
+        rig.answer(&square("game", "5247"), ok("grids-square.json"));
+        let found = rig.look_up(store, "1207658924", "Another Title", &[Kind::Square]);
+        assert_eq!(names(&found).len(), 3, "{store}");
+        assert_eq!(
+            rig.urls(),
+            [
+                "https://www.steamgriddb.com/api/v2/games/gog/1207658924".to_owned(),
+                "https://www.steamgriddb.com/api/v2/grids/game/5247\
+                 ?dimensions=512x512,1024x1024&types=static&nsfw=false&humor=false"
+                    .to_owned(),
+            ],
+            "{store}"
+        );
+    }
 }
 
 #[test]

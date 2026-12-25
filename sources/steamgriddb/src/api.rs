@@ -12,7 +12,7 @@ pub const BASE: &str = "https://www.steamgriddb.com/api/v2";
 pub const ART_PLATFORMS: &[&str] = &["steam"];
 
 /// The platform at SteamGridDB of each store whose ids it knows, by the store's id.
-pub const PLATFORMS: &[(&str, &str)] = &[("steam", "steam"), ("gog", "gog")];
+pub const PLATFORMS: &[(&str, &str)] = &[("steam", "steam"), ("gog", "gog"), ("gog_plugin", "gog")];
 
 /// The platform word for SteamGridDB's own game ids.
 pub const OWN: &str = "game";
