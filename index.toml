@@ -83,32 +83,32 @@ name = "PCGamingWiki"
 category = "source"
 api = "2.0.0"
 about = { en = "Game facts from PCGamingWiki, CC BY-NC-SA 3.0", de = "Spielinfos von PCGamingWiki, CC BY-NC-SA 3.0" }
-version = "1.0.2"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/pcgamingwiki-1.0.2.kidouplug"
-sha256 = "d20a3d7c067fb65f50b72adacb456fc2741cab5265045d7f69441deddc5f3c52"
-signature = "b14daf783c32370845e1bf0719df6bb3db518206d39b20bf359f37aa3aa82daa6889f4356d1f46caa08961304dc455fcc31a072c0c3c2aa04c0d100682655e04"
+version = "1.0.3"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/pcgamingwiki-1.0.3.kidouplug"
+sha256 = "5b3e47eaa0089cc5ff56c5d5e3fbafa47718aee94a9cf0d2ee317bcc0961a315"
+signature = "ad1e31fc474cb6925e8d215e705da35956817dc44a4763dd84087a66da34b22f28c7ff632a916fd4cb45c89dd02cef17eb8687fdd68367926ce698663c3dc70e"
 
 [[plugin]]
 id = "steamgriddb"
 name = "SteamGridDB"
 category = "source"
 about = { en = "Covers, heroes and logos from SteamGridDB, with your own key", de = "Cover, Hintergründe und Logos von SteamGridDB, mit deinem eigenen Schlüssel" }
-version = "1.1.1"
+version = "1.1.2"
 api = "2.0.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/steamgriddb-1.1.1.kidouplug"
-sha256 = "0c7a0cac0117a14366102d5b12f5f181bd509a2ea086715cd963cd45480894a8"
-signature = "0a3b484e6cb01a0e3741700ebe8f0287e9e6b9ffbb364a1d80545d97da593005a2324a1a365ced2ca1da54d6e073429227757848b55ebb09056731f28e23520b"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/steamgriddb-1.1.2.kidouplug"
+sha256 = "8131f973f082f2c13c4f4359fbc137babf41ca4d51d5c284d9fe65afdae573c3"
+signature = "7fdc03bb4141a248d5baa3c951b9a0391b3dad917c060309a345e371a6729cca9bdac22fa6f130272d27d4635c78f694b6ba1a1a74f9e0e31c458aba46e82d00"
 
 [[plugin]]
 id = "igdb"
 name = "IGDB"
 category = "source"
 about = { en = "How long a game takes to beat, from IGDB, with your own Twitch app", de = "Spieldauer aus IGDB, mit deiner eigenen Twitch-App" }
-version = "1.0.1"
+version = "1.0.2"
 api = "2.0.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/igdb-1.0.1.kidouplug"
-sha256 = "876d807b46c6912dd1bab20694a756b425baf226fd836b37da43cadda4448f02"
-signature = "736c5b833eb09520ab792b5de550a4d53ace7b3258101d9f3a4d3b3ebd513273c89a2195243ab3708fdf4324dd5996ea224667a3b2ef47ded8200c509ac0d309"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/igdb-1.0.2.kidouplug"
+sha256 = "b8dbdd5dc77ac2c8b679ad29717c2b013a91a94541ea693fc8380633f5c823e2"
+signature = "58806ae5aa712433d7f465e31ad3a139ecd12315bb92f167b7e3a2cf0c2739129a0c6b9a07f67f1221de0fdcadfb838e10586e82af7d42d2cc113bec43fbe20b"
 
 [[pack]]
 id = "home_layouts"
