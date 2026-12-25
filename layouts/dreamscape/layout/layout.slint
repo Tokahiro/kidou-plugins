@@ -18,7 +18,8 @@ global Sizes {
     // hint band with the ring's reach.
     out property <float> foot: 140;
     // The words' room: from 136 under the top to 36 over the row, its words 40 over its foot, or
-    // lower where the title would not get the height of a line.
+    // lower where that gives the title a line more. `title-line` is a line at the title's smallest
+    // step.
     out property <float> words-top: 136;
     out property <float> words-gap: 36;
     out property <float> words-foot: 40;
@@ -70,15 +71,18 @@ export component Layout {
     property <length> row-top: root.height - root.theme.safe-lift
         - (Sizes.foot + Sizes.height(root.theme.cards)) * root.u;
     property <length> words-bottom: root.row-top - Sizes.words-gap * root.u;
-    // What the facts and the capsules leave of it for the kicker and the title. The kicker goes
-    // where the title would get less than a line, as large words over the largest covers on a
-    // television leave it.
+    // What the facts and the capsules leave of it for the kicker and the title. It follows the
+    // settings alone, so that the capsules stand still from game to game. The kicker goes where
+    // the title would get less than a line, as large words over the largest covers on a television
+    // leave it.
     property <length> title-room: root.words-bottom - Sizes.words-top * root.u
-        - facts.preferred-height - root.actions-height - 2 * words.spacing;
+        - facts-line.preferred-height - root.actions-height - 2 * words.spacing;
+    property <length> title-line: Sizes.title-line * root.u;
     property <length> kicker-room: kicker-line.preferred-height + words.spacing;
-    property <bool> kicker-shown: root.title-room - root.kicker-room >= Sizes.title-line * root.u;
+    property <bool> kicker-shown: root.title-room - root.kicker-room >= root.title-line;
     property <length> left-room: root.title-room - (root.kicker-shown ? root.kicker-room : 0px);
-    property <length> words-foot: clamp(root.left-room - Sizes.title-line * root.u, 0px,
+    property <int> title-lines: root.left-room >= 2 * root.title-line ? 2 : 1;
+    property <length> words-foot: clamp(root.left-room - root.title-lines * root.title-line, 0px,
         Sizes.words-foot * root.u);
     // The whole covers from the left margin to the right edge; the row scrolls once the focus
     // passes the last of them.
@@ -138,13 +142,18 @@ export component Layout {
         }
     }
 
-    // Read only for its height, the kicker's.
-    kicker-line := Text {
+    // Read only for their heights, a line of each.
+    kicker-line := Kicker {
         visible: false;
+        theme: root.theme;
         text: "X";
-        font-size: 18 * root.u * root.theme.text-scale;
-        font-weight: 600;
-        accessible-role: none;
+    }
+
+    facts-line := Facts {
+        visible: false;
+        width: words.width;
+        theme: root.theme;
+        facts: [{ text: "X" }];
     }
 
     // The game's words at the foot of their room, Home's capsules last.
@@ -168,7 +177,7 @@ export component Layout {
             room: root.left-room - root.words-foot;
         }
 
-        facts := Facts {
+        Facts {
             theme: root.theme;
             facts: root.hero.fact-list;
         }
