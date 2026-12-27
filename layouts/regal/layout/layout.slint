@@ -398,8 +398,8 @@ export component Layout {
                 Image {
                     width: 22 * root.u;
                     height: 22 * root.u;
-                    source: @image-url("clock.svg");
-                    colorize: root.theme.muted;
+                    source: root.hero.fact-list[0].icon;
+                    colorize: root.hero.fact-list[0].icon-color;
                     accessible-role: none;
                 }
             }
