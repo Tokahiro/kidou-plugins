@@ -1,107 +1,66 @@
-<h1 align="center">Kidō Plugins</h1>
+# Kidō Plugins
 
-<p align="center">
-  Stores, Home layouts and more for <b>Kidō</b> (releasing soon),<br>
-  the controller-first home app that turns a Windows handheld into a console.
-</p>
+[![CI](https://github.com/Tokahiro/kidou-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/Tokahiro/kidou-plugins/actions/workflows/ci.yml)
 
-<p align="center">
-  <img src="layouts/shadowplay/home.png" alt="Kidō's Home on the layout Schattenspiel" width="100%">
-</p>
+These are the official plugins for Kidō, a home app for Windows 11's Xbox mode on gaming handhelds.
+They add Home layouts, cover art and facts about your games.
+The guides and interfaces for writing your own plugin are here too.
 
-A plugin adds one thing to Kidō: a store, a Home layout, a look, or support for a device.
-Kidō decides when a plugin runs and keeps the focus and the gamepad, and no plugin can slow Home's start.
-A plugin with code runs in a sandbox and reaches only what its manifest asks for, and you see that before the install.
+![The six Home layouts, each with its name: Mondlicht, Traumbild, Prozession, Schattenspiel, Schrein and Regal.](docs/img/layouts.jpg)
 
-## Official Plugins
+*Drawn with a test library. The painted covers stand in for the games' own art.*
 
-[`index.toml`](index.toml) is Kidō's list of official plugins; Kidō reads it when you open "Add plugins".
+## Plugins
 
-### Home Layouts
+- Six layouts for the Home screen: [Mondlicht](layouts/moonlight), [Traumbild](layouts/dreamscape), [Prozession](layouts/procession), [Schattenspiel](layouts/shadowplay), [Schrein](layouts/shrine) and [Regal](layouts/regal)
+- [SteamGridDB](sources/steamgriddb) finds square covers, and any cover, background or logo a game lacks, with your own SteamGridDB key
+- [IGDB](sources/igdb) says how long a Steam or GOG game takes to beat, with your own Twitch app
+- [PCGamingWiki](sources/pcgamingwiki) says how well a Steam, GOG, Epic or Xbox game supports controllers, high frame rates, ultrawide screens and HDR
 
-A Home layout draws Kidō's first page, Startseite.
-The pack **Alle Startseiten** installs all six at once.
+Kidō has no release yet, so you can't install a plugin today.
+You don't need the GOG Galaxy plugin on Kidō's list: Kidō shows GOG games by itself, and with the plugin each one shows twice.
+It's there as a test of store plugins, and its source is part of Kidō's own code.
+The plugin for [OneXConsole](devices/onexconsole), the app of the OneXPlayer handhelds, isn't on the list until it's tested on one.
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="layouts/moonlight/home.png" alt="The layout Mondlicht"><br>
-      <b>Mondlicht</b> · <a href="layouts/moonlight">source</a><br>
-      The selected game's large cover in the middle of a still carousel.
-    </td>
-    <td width="50%">
-      <img src="layouts/dreamscape/home.png" alt="The layout Traumbild"><br>
-      <b>Traumbild</b> · <a href="layouts/dreamscape">source</a><br>
-      A row of large square covers under the game's art.
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="layouts/procession/home.png" alt="The layout Prozession"><br>
-      <b>Prozession</b> · <a href="layouts/procession">source</a><br>
-      The selected game's cover large on a lit stage, with store tabs.
-    </td>
-    <td>
-      <img src="layouts/shadowplay/home.png" alt="The layout Schattenspiel"><br>
-      <b>Schattenspiel</b> · <a href="layouts/shadowplay">source</a><br>
-      The art framed by page lanes at both edges.
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="layouts/shrine/home.png" alt="The layout Schrein"><br>
-      <b>Schrein</b> · <a href="layouts/shrine">source</a><br>
-      The pages in a rail at the left, with group tabs.
-    </td>
-    <td>
-      <img src="layouts/regal/home.png" alt="The layout Regal"><br>
-      <b>Regal</b> · <a href="layouts/regal">source</a><br>
-      The games as boxes on a glass shelf, the selected one turned to the front.
-    </td>
-  </tr>
-</table>
+## Rules
 
-The pictures show Kidō's test library, with painted covers in place of real art.
+Kidō holds plugins to these, from this repository or from elsewhere:
 
-### Stores
+- Plugins for stores, game info, devices and game events are WebAssembly and run in a sandbox.
+  They reach only what they ask for, such as folders, registry keys and web addresses.
+  Kidō lists that before the install, shortened to two entries of each kind.
+- They can read those folders, but not write to them.
+- They run only while Kidō calls them, for at most 10 seconds a call, so they take no processor time in between.
+- A Home layout is Slint code outside that sandbox, and reaches no files of yours and no network.
+  Kidō refuses a layout with a timer or an animation that never ends.
 
-| Plugin | What it adds |
-| --- | --- |
-| **GOG Galaxy** | Your GOG games, read from GOG Galaxy. |
+SteamGridDB, IGDB and PCGamingWiki are asked through their public APIs.
+The GOG Galaxy and OneXConsole plugins read those programs' own databases, which are not documented, so an update of the program can break them.
 
-The GOG Galaxy plugin is built from Kidō's own store code, so this repository holds its package and not its source.
+## Installation
 
-### Sources
+1. In Kidō, open Settings > Stores > Plugins and choose "Add plugins".
+2. Choose a plugin, read what it may do, and install it.
+3. Restart Kidō when it asks.
 
-| Plugin | What it adds |
-| --- | --- |
-| **SteamGridDB** · [source](sources/steamgriddb) | Covers, heroes and logos for games that lack them, with your own SteamGridDB key. |
-| **IGDB** · [source](sources/igdb) | How long a game takes to beat, on its page, with your own Twitch app's client ID and secret. |
+You choose a layout under Settings > Appearance > Home layout, and enter the keys of SteamGridDB and IGDB under Settings > Plugins.
 
-Type in a source plugin's key under Settings › Stores › Plugins.
+Every plugin on Kidō's list is signed, and Kidō refuses a package that was changed after that.
+Kidō hasn't checked a plugin from elsewhere.
+To install one anyway, turn on "External plugins" under Settings > Stores, then press X in "Add plugins" and pick its file or folder.
 
-## Install a Plugin
+## Documentation
 
-1. In Kidō, open Settings › Stores › Plugins and choose "Add plugins".
-2. Choose a plugin or a pack, check what it may do, and confirm.
-3. Restart Kidō when it offers to.
+- [Plugin categories](docs/categories.md): what each kind of plugin may do, and its manifest
+- [Write a Home layout](docs/layouts.md): Slint code that needs no build step
+- [Interfaces for plugins with code](wit)
+- [How plugins are built, checked and signed here](CONTRIBUTING.md)
 
-A Home layout is then under Settings › Appearance › Home layout.
-
-Kidō hasn't checked a plugin that isn't on its list.
-To install one, turn on external plugins under Settings › Stores.
-Then press Y on the Plugins page and choose the `.kidouplug` file or the plugin's folder.
-
-Each entry in `index.toml` holds its package's SHA-256 and a signature by the key of this repository's publish step.
-Kidō offers a listed plugin only with a valid signature, and refuses a package whose SHA-256 differs.
-
-## Write a Plugin
-
-- [Plugin categories](docs/categories.md): what each category may do, and the manifest `plugin.toml`.
-- [Write a Home layout](docs/layouts.md): the layout contract, what Kidō refuses, and how to pack and try a layout.
-- [Contributing](CONTRIBUTING.md): how to change a plugin here, and what CI checks.
+Until Kidō's first release, an update of Kidō can break a layout you wrote.
 
 ## License
 
 [GPL-3.0-only](LICENSE).
-A plugin you build from one of these stays open under it too.
+If you give others a changed plugin, it needs the same license.
+The facts from PCGamingWiki are under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
+These plugins are not affiliated with SteamGridDB, IGDB, Twitch, PCGamingWiki, GOG or One-Netbook (OneXPlayer).
