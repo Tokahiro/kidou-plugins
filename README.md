@@ -12,7 +12,7 @@ The guides and interfaces for writing your own plugin are here too.
 
 ## Plugins
 
-- Six layouts for the Home screen: [Mondlicht](layouts/moonlight), [Traumbild](layouts/dreamscape), [Prozession](layouts/procession), [Schattenspiel](layouts/shadowplay), [Schrein](layouts/shrine) and [Regal](layouts/regal)
+- Six layouts for the Home screen: [Mondlicht](layouts/moonlight), [Traumbild](layouts/dreamscape), [Prozession](layouts/procession), [Schattenspiel](layouts/shadowplay), [Schrein](layouts/shrine) and [Regal](layouts/regal). Schattenspiel and Schrein come with Kidō
 - [SteamGridDB](sources/steamgriddb) finds square covers, and any cover, background or logo a game lacks, with your own SteamGridDB key
 - [IGDB](sources/igdb) says how long a Steam or GOG game takes to beat, with your own Twitch app
 - [PCGamingWiki](sources/pcgamingwiki) says how well a Steam, GOG, Epic or Xbox game supports controllers, high frame rates, ultrawide screens and HDR
@@ -28,8 +28,8 @@ Kidō holds plugins to these, from this repository or from elsewhere:
 
 - Plugins for stores, game info, devices and game events are WebAssembly and run in a sandbox.
   They reach only what they ask for, such as folders, registry keys and web addresses.
-  Kidō lists that before the install, shortened to two entries of each kind.
-- They can read those folders, but not write to them.
+  Before the install, Kidō lists what a plugin reads, opens and connects to: two lines of each, then a count of the rest.
+- They can read those folders and have Kidō start a program in them, but they can't write to them.
 - They run only while Kidō calls them, for at most 10 seconds a call, so they take no processor time in between.
 - A Home layout is Slint code outside that sandbox, and reaches no files of yours and no network.
   Kidō refuses a layout with a timer or an animation that never ends.
@@ -43,7 +43,7 @@ The GOG Galaxy and OneXConsole plugins read those programs' own databases, which
 2. Choose a plugin, read what it may do, and install it.
 3. Restart Kidō when it asks.
 
-You choose a layout under Settings > Appearance > Home layout, and enter the keys of SteamGridDB and IGDB under Settings > Plugins.
+You choose a layout under Settings > Appearance > Home layout, and paste the keys of SteamGridDB and IGDB from the clipboard under Settings > Plugins.
 
 Every plugin on Kidō's list is signed, and Kidō refuses a package that was changed after that.
 Kidō hasn't checked a plugin from elsewhere.
