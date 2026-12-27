@@ -21,6 +21,7 @@ Rules every category keeps:
 - No plugin draws its own window but a `layout`. A plugin gives data, and Kidō draws it with its own focus and gamepad rules.
 - A `device` plugin reads its maker's software and opens it. It writes nothing.
 - Only a `source` plugin asks hosts over the network, and only the `https` hosts it names.
+  A `store` plugin that asks for the player's server reaches that server alone.
 - A grant can carry a reason for the player, in English and German, each at most 80 characters. A plugin on Kidō's list needs a clear one.
 
 The interfaces of the WebAssembly categories are in [`wit/`](../wit).
@@ -30,7 +31,6 @@ It isn't on Kidō's list yet.
 [`sources/steamgriddb`](../sources/steamgriddb) is a source plugin: it looks up art at SteamGridDB with the player's own key.
 [`sources/igdb`](../sources/igdb) gives a game's time to beat from IGDB with the player's own Twitch app.
 [`sources/pcgamingwiki`](../sources/pcgamingwiki) gives a few facts from a game's PCGamingWiki page, such as its controller support and frame rate; they're under CC BY-NC-SA 3.0.
-It isn't on Kidō's list yet either.
 
 ## The Manifest
 
