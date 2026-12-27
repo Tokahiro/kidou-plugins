@@ -16,11 +16,11 @@ id = "moonlight"
 name = "Mondlicht"
 category = "layout"
 api = "3.2.0"
-version = "1.1.4"
+version = "1.1.5"
 about = { en = "Home layout: the selected game's large cover in the middle of a still carousel", de = "Startseite: das Cover des gewählten Spiels groß in der Mitte eines ruhigen Karussells" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.4.kidouplug"
-sha256 = "7b768d8b94b74d1f2067802910b3e10a3663c6a12ddc90904d022ff18cb871bd"
-signature = "e56f344409a84b4bfa3887cbfa21dad61f6030962ad3d6ef7527dd4407b2ebf278685eba968905b52a6806a27e303010cbbb83e961abba6f1efcbf09fd735f0e"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.5.kidouplug"
+sha256 = "47bed91dd03e9fb14a53b109dbf5c8451780f1f47ba8b3b1731c1931c6bbaee6"
+signature = "0475c72dd25694454743a5af82f5f03c4a491893006c0657cc0760cfbbc403f9bbd1f2fbff0c8f507741dc4e328d04bd8f866fe058d69c1e8270f2307d44870d"
 
 [[plugin]]
 id = "dreamscape"
@@ -71,11 +71,11 @@ id = "regal"
 name = "Regal"
 category = "layout"
 about = { en = "Home layout: the games as boxes on a glass shelf, the selected one turned to the front", de = "Startseite: deine Spiele als Hüllen auf einem Glasregal, die gewählte dreht sich nach vorn" }
-version = "1.0.3"
+version = "1.0.4"
 api = "3.3.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.3.kidouplug"
-sha256 = "6ff27890dac0cb32c3e84473fa6b867a8dd35f21f8b813ad7eed7a712d76af10"
-signature = "b7713e6c3692cb4ec5d36bc164b040032c41d444010a71cdef96a453f5577a343f6ca521c5b6a9124a54670d41513b14d384aa56ff7eea42dd904a63ef0fd305"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.4.kidouplug"
+sha256 = "580371d997cc5bc7252a1a0becb583aea1bf2c5a34c8889dd8dcfe6c3a665dfe"
+signature = "74f6d64e293803f3743bb978b1dc39cb3dfd6c0924d505511a9b4c0ca88547cc5c6739f72b8787b50b9c1d8a073e964bd2cc2da17ea089ea62b159872dfcaa0f"
 
 [[plugin]]
 id = "pcgamingwiki"
