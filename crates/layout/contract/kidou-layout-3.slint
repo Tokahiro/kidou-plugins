@@ -119,13 +119,16 @@ export struct LayoutTheme {
     text-secondary: color,
     // The accent of the focus and of lines.
     accent: color,
-    // The accent of the focus halo, the cover ring and accent symbols.
+    // The accent of symbols and values.
     accent-label: color,
-    // The accent between the two, for glows.
+    // The middle and the end of the accent's gradient, which starts in `accent`: the cover ring.
+    // The middle is for glows too.
     accent-mid: color,
+    accent-end: color,
     // The alpha of a soft glow; 0 where the player turned glows off.
     glow-alpha-soft: float,
-    // The outer band of the soft focus ring.
+    // The outer band of the focus ring of a capsule or a cover, and of the soft one.
+    focus-halo: color,
     focus-halo-soft: color,
     white-08: color,
     white-20: color,
