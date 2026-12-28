@@ -18,8 +18,6 @@ The guides and interfaces for writing your own plugin are here too.
 - [PCGamingWiki](sources/pcgamingwiki) says how well a Steam, GOG, Epic or Xbox game supports controllers, high frame rates, ultrawide screens and HDR
 
 Kidō has no release yet, so you can't install a plugin today.
-You don't need the GOG Galaxy plugin on Kidō's list: Kidō shows GOG games by itself, and with the plugin each one shows twice.
-It's there as a test of store plugins, and its source is part of Kidō's own code.
 The plugin for [OneXConsole](devices/onexconsole), the app of the OneXPlayer handhelds, isn't on the list until it's tested on one.
 
 ## Rules
@@ -35,7 +33,7 @@ Kidō holds plugins to these, from this repository or from elsewhere:
   Kidō refuses a layout with a timer or an animation that never ends.
 
 SteamGridDB, IGDB and PCGamingWiki are asked through their public APIs.
-The GOG Galaxy and OneXConsole plugins read those programs' own databases, which are not documented, so an update of the program can break them.
+The OneXConsole plugin reads that program's own database, which is not documented, so an update of the program can break it.
 
 ## Installation
 
@@ -63,4 +61,4 @@ Until Kidō's first release, an update of Kidō can break a layout you wrote.
 [GPL-3.0-only](LICENSE).
 If you give others a changed plugin, it needs the same license.
 The facts from PCGamingWiki are under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
-These plugins are not affiliated with SteamGridDB, IGDB, Twitch, PCGamingWiki, GOG or One-Netbook (OneXPlayer).
+These plugins are not affiliated with SteamGridDB, IGDB, Twitch, PCGamingWiki or One-Netbook (OneXPlayer).
