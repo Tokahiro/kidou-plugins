@@ -38,6 +38,8 @@ const BROUGHT: &[(&str, &[&str])] = &[
     // No new name: `LayoutTheme` got its `glass-rim-*` colours and `glass-blur`, and `Glass` got
     // `sharp`.
     ("3.3.0", &[]),
+    // No new name: `LayoutTheme` got `accent-end` and `focus-halo`.
+    ("3.4.0", &[]),
 ];
 
 /// The text of each file in the crate's `contract` folder: Home serves every one of them to a

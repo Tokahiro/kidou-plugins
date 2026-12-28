@@ -169,7 +169,7 @@ export component Ring {
                 height: parent.height + 12 * root.u;
                 border-radius: root.radius + 6 * root.u;
                 border-width: 3 * root.u;
-                border-color: root.theme.accent-label.with-alpha(0.5);
+                border-color: root.theme.focus-halo;
             }
 
             Rectangle {
@@ -190,7 +190,7 @@ export component Ring {
                 border-radius: root.radius + 4 * root.u;
                 border-width: 3 * root.u;
                 border-color: @linear-gradient(135deg, root.theme.accent 0%,
-                    root.theme.accent-mid 50%, root.theme.accent-label 100%);
+                    root.theme.accent-mid 50%, root.theme.accent-end 100%);
             }
         }
     }

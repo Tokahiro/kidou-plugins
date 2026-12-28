@@ -57,6 +57,9 @@ Contract 3.3.0 adds the `glass-rim-*` colours and `glass-blur` to the theme, for
 `Glass` already follows the setting.
 Set `sharp: false` where it lies on a ground of your own, so that it blurs nothing there.
 A layout that uses `sharp` or draws glass of its own with the new colours says `api = "3.3.0"`.
+Contract 3.4.0 adds `accent-end` and `focus-halo` to the theme: the last colour of the accent's gradient and the outer band of the focus ring, which a look may set apart from `accent-label`.
+`Ring` already uses both.
+A layout that draws a ring or a gradient of its own with them says `api = "3.4.0"`.
 
 ## Contract Versions
 
