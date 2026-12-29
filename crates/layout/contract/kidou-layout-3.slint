@@ -125,7 +125,9 @@ export struct LayoutTheme {
     // The middle is for glows too.
     accent-mid: color,
     accent-end: color,
-    // The alpha of a soft glow; 0 where the player turned glows off.
+    // Whether anything glows in the accent: false with the setting Leuchten off.
+    glows: bool,
+    // The alpha of a soft glow; 0 where `glows` is false, and in a look that has none.
     glow-alpha-soft: float,
     // The outer band of the focus ring of a capsule or a cover, and of the soft one.
     focus-halo: color,
