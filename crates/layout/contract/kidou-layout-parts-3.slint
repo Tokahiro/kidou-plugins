@@ -108,7 +108,7 @@ export component Ring {
             width: 100%;
             height: 100%;
 
-            Shadow {
+            if root.theme.glows: Shadow {
                 x: -4 * root.u;
                 y: -4 * root.u;
                 width: parent.width + 8 * root.u;
@@ -143,7 +143,7 @@ export component Ring {
             width: 100%;
             height: 100%;
 
-            Shadow {
+            if root.theme.glows: Shadow {
                 x: -8 * root.u;
                 y: -8 * root.u;
                 width: parent.width + 16 * root.u;

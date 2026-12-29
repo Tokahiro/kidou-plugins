@@ -40,6 +40,8 @@ const BROUGHT: &[(&str, &[&str])] = &[
     ("3.3.0", &[]),
     // No new name: `LayoutTheme` got `accent-end` and `focus-halo`.
     ("3.4.0", &[]),
+    // No new name: `LayoutTheme` got `glows`.
+    ("3.5.0", &[]),
 ];
 
 /// The text of each file in the crate's `contract` folder: Home serves every one of them to a
