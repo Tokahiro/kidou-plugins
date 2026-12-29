@@ -60,8 +60,9 @@ A layout that uses `sharp` or draws glass of its own with the new colours says `
 Contract 3.4.0 adds `accent-end` and `focus-halo` to the theme: the last colour of the accent's gradient and the outer band of the focus ring, which a look may set apart from `accent-label`.
 `Ring` already uses both.
 A layout that draws a ring or a gradient of its own with them says `api = "3.4.0"`.
-Contract 3.5.0 adds `glows` to the theme: whether anything glows in the accent, which the player's setting Leuchten turns off.
-`Ring` already follows it, and `glow-alpha-soft` is 0 then.
+Contract 3.5.0 adds `glows` to the theme, false once the player turned the setting Leuchten off.
+It says nothing about the look: one with no soft glow of its own has `glow-alpha-soft` 0 and `glows` still true.
+`Ring` already follows it, and `glow-alpha-soft` is 0 while it is false.
 A layout that draws another glow of its own asks `glows` first and says `api = "3.5.0"`.
 
 ## Contract Versions
