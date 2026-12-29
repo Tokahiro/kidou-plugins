@@ -6,7 +6,9 @@
 //!
 //! - The tile `presets` states how many presets there are; a press shows each preset with the
 //!   programs that start it.
-//! - The tile `open` opens OneXConsole, where the player changes and binds them.
+//! - The tile `open` opens OneXConsole, where the player changes and binds them. Started again while
+//!   it waits in the tray, OneXConsole does not show its window; its own shortcut, Ctrl+Alt+Win held
+//!   for a second, does, so the manifest asks Kidō to press it.
 
 #[cfg(target_arch = "wasm32")]
 #[allow(clippy::same_length_and_capacity)]

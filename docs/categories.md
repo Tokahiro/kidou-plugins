@@ -11,7 +11,7 @@ A plugin with code runs in a sandbox and reaches only what its manifest asks for
 | --- | --- | --- | --- | --- |
 | `store` | A store's or launcher's games, their launches and links; settings rows and quick-menu tiles | WebAssembly, `kidou:store` 3.x | Registry keys, folders, link schemes, art hosts, the player's server | At start; dropped where its store isn't found |
 | `source` | Art and facts for any game; settings rows and quick-menu tiles | WebAssembly, `kidou:source` 2.x | Art hosts, `https` hosts it asks itself | At its first call |
-| `device` | Support for a device and its maker's app: settings rows and quick-menu tiles | WebAssembly, `kidou:device` 1.x | Registry keys, folders, link schemes | Only on a device it serves |
+| `device` | Support for a device and its maker's app: settings rows and quick-menu tiles | WebAssembly, `kidou:device` 1.x | Registry keys, folders, link schemes, a shortcut | Only on a device it serves |
 | `events` | Acts when a game starts or ends; settings rows and quick-menu tiles | WebAssembly, `kidou:events` 1.x | Registry keys, folders, link schemes | At the events it names |
 | `layout` | A Home layout | Slint, the layout contract 3.x | Nothing | Only while chosen |
 | `look` | A look: colours and lights | A look file, schema 1.x | Nothing | Only while chosen |
@@ -20,6 +20,8 @@ Rules every category keeps:
 
 - No plugin draws its own window but a `layout`. A plugin gives data, and Kidō draws it with its own focus and gamepad rules.
 - A `device` plugin reads its maker's software and opens it. It writes nothing.
+  Where that software waits in the tray and shows its window only by its own shortcut, the plugin asks for the shortcut with `shortcuts = [{ keys = "Ctrl+Alt+Win", why = … }]`.
+  Kidō then holds these keys for it as a tile opens the program and its window is hidden. It takes one shortcut, of two or more of Ctrl, Alt, Shift and Win.
 - Only a `source` plugin asks hosts over the network, and only the `https` hosts it names.
   A `store` plugin that asks for the player's server reaches that server alone.
 - A grant can carry a reason for the player, in English and German, each at most 80 characters. A plugin on Kidō's list needs a clear one.

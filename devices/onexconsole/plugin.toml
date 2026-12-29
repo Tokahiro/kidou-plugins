@@ -1,7 +1,7 @@
 id = "onexconsole"
 name = "OneXConsole"
 badge = "OXC"
-version = "1.0.0"
+version = "1.1.0"
 author = "Kidō"
 category = "device"
 api = "1.0.0"
@@ -24,4 +24,7 @@ symbol = "gear"
 folders = [
     { path = '{AppData}\gamerzone\db', why = { de = "Liest deine Vorgaben aus OneXConsole", en = "Reads your presets from OneXConsole" } },
     { path = '{ProgramFiles}\OneXConsole', why = { de = "Findet OneXConsole, um es zu öffnen", en = "Finds OneXConsole to open it" } },
+]
+shortcuts = [
+    { keys = "Ctrl+Alt+Win", why = { de = "Holt OneXConsole nach vorn, wenn es schon läuft", en = "Brings OneXConsole to the front if it already runs" } },
 ]
