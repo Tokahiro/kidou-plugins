@@ -21,7 +21,7 @@ Rules every category keeps:
 - No plugin draws its own window but a `layout`. A plugin gives data, and Kidō draws it with its own focus and gamepad rules.
 - A `device` plugin reads its maker's software and opens it. It writes nothing.
   Where that software waits in the tray and shows its window only by its own shortcut, the plugin asks for the shortcut with `shortcuts = [{ keys = "Ctrl+Alt+Win", why = … }]`.
-  Kidō then holds these keys for it as a tile opens the program and its window is hidden. It takes one shortcut, of two or more of Ctrl, Alt, Shift and Win.
+  Kidō then holds these keys for it as a tile opens the program and its window is hidden. It takes one shortcut, of two or three of Ctrl, Alt, Shift and Win.
 - Only a `source` plugin asks hosts over the network, and only the `https` hosts it names.
   A `store` plugin that asks for the player's server reaches that server alone.
 - A grant can carry a reason for the player, in English and German, each at most 80 characters. A plugin on Kidō's list needs a clear one.
