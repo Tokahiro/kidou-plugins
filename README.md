@@ -3,7 +3,7 @@
 [![CI](https://github.com/Tokahiro/kidou-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/Tokahiro/kidou-plugins/actions/workflows/ci.yml)
 
 These are the official plugins for Kidō, a home app for Windows 11's Xbox mode on gaming handhelds.
-They add Home layouts, cover art and facts about your games.
+They add Home layouts, cover art, facts about your games and tiles for your handheld's own app.
 The guides and interfaces for writing your own plugin are here too.
 
 ![The six Home layouts, each with its name: Mondlicht, Traumbild, Prozession, Schattenspiel, Schrein and Regal.](docs/img/layouts.jpg)
@@ -16,9 +16,9 @@ The guides and interfaces for writing your own plugin are here too.
 - [SteamGridDB](sources/steamgriddb) finds square covers, and any cover, background or logo a game lacks, with your own SteamGridDB key, and finds a game by its title
 - [IGDB](sources/igdb) says how long a Steam or GOG game takes to beat, with your own Twitch app
 - [PCGamingWiki](sources/pcgamingwiki) says how well a Steam, GOG, Epic or Xbox game supports controllers, high frame rates, ultrawide screens and HDR
+- [OneXConsole](devices/onexconsole) shows your presets from OneXConsole, the app of the OneXPlayer handhelds, in the quick menu, and opens it
 
 Kidō has no release yet, so you can't install a plugin today.
-The plugin for [OneXConsole](devices/onexconsole), the app of the OneXPlayer handhelds, isn't on the list until it's tested on one.
 
 ## Rules
 
