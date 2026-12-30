@@ -64,6 +64,9 @@ Contract 3.5.0 adds `glows` to the theme, false once the player turned the setti
 It says nothing about the look: one with no soft glow of its own has `glow-alpha-soft` 0 and `glows` still true.
 `Ring` already follows it, and `glow-alpha-soft` is 0 while it is false.
 A layout that draws another glow of its own asks `glows` first and says `api = "3.5.0"`.
+Contract 3.6.0 adds `left-trigger` and `right-trigger` to the theme: what the controller in use calls the buttons that step the tabs, LT and RT or L2 and R2.
+A `Shoulder` whose `letters` you leave out shows the left one where it is `leading`, and the right one otherwise.
+A layout that leaves `letters` out or writes the names itself says `api = "3.6.0"`.
 
 ## Contract Versions
 

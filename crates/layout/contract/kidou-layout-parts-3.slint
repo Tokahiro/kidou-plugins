@@ -698,14 +698,14 @@ export component RowCover {
     @children
 }
 
-// A pill at an end of the tabs, LT or RT, which steps them: fainter and wider than a hint's pill,
+// A pill at an end of the tabs, the trigger that steps them: fainter and wider than a hint's pill,
 // 8 further from the tabs than they stand from each other. A layout lays a TouchArea in it, placed
 // on the pill by `pill-x` and `pill-width`.
 export component Shoulder inherits Rectangle {
     in property <LayoutTheme> theme;
-    in property <string> letters;
-    // Before the tabs: the pill stands at the left, the 8 after it.
+    // Before the tabs, for the left trigger: the pill stands at the left, the 8 after it.
     in property <bool> leading;
+    in property <string> letters: root.leading ? root.theme.left-trigger : root.theme.right-trigger;
 
     property <length> u: root.theme.unit;
     out property <length> pill-x: pill.x;
