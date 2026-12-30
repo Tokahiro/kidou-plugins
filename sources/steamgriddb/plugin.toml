@@ -4,7 +4,7 @@ badge = "SGDB"
 version = "1.2.0"
 author = "Kidō"
 category = "source"
-api = "2.0.0"
+api = "2.1.0"
 search = true
 
 [grants]

@@ -13,7 +13,7 @@ The guides and interfaces for writing your own plugin are here too.
 ## Plugins
 
 - Six layouts for the Home screen: [Mondlicht](layouts/moonlight), [Traumbild](layouts/dreamscape), [Prozession](layouts/procession), [Schattenspiel](layouts/shadowplay), [Schrein](layouts/shrine) and [Regal](layouts/regal). Schattenspiel and Schrein come with Kidō
-- [SteamGridDB](sources/steamgriddb) finds square covers, and any cover, background or logo a game lacks, with your own SteamGridDB key
+- [SteamGridDB](sources/steamgriddb) finds square covers, and any cover, background or logo a game lacks, with your own SteamGridDB key, and finds a game by its title
 - [IGDB](sources/igdb) says how long a Steam or GOG game takes to beat, with your own Twitch app
 - [PCGamingWiki](sources/pcgamingwiki) says how well a Steam, GOG, Epic or Xbox game supports controllers, high frame rates, ultrawide screens and HDR
 
