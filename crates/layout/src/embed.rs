@@ -126,6 +126,8 @@ pub struct Theme {
     pub lane_bend_top: f32,
     pub lane_bend: f32,
     pub reduced_motion: bool,
+    pub left_trigger: SharedString,
+    pub right_trigger: SharedString,
 }
 
 /// Home's Kartengröße, as the contract's `LayoutCardSize`.
@@ -519,6 +521,8 @@ fn theme(theme: &Theme) -> Value {
         ("lane-bend-top", number(theme.lane_bend_top)),
         ("lane-bend", number(theme.lane_bend)),
         ("reduced-motion", Value::Bool(theme.reduced_motion)),
+        ("left-trigger", Value::String(theme.left_trigger.clone())),
+        ("right-trigger", Value::String(theme.right_trigger.clone())),
     ])
 }
 
