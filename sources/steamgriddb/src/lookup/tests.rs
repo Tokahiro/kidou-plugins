@@ -702,7 +702,7 @@ fn a_game_the_player_picked_is_asked_for_by_steamgriddbs_own_id() {
     let mut rig = Rig::new();
     rig.answer(&square("game", "903"), ok("grids-square.json"));
     let picked = rig.look_up("steamgriddb", "903", "", &[Kind::Square]);
-    assert!(!picked.unwrap().is_empty());
+    assert!(picked.is_ok_and(|art| !art.is_empty()));
     assert_eq!(rig.urls(), [square("game", "903")]);
 }
 
