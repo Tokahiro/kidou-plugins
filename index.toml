@@ -99,6 +99,12 @@ package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/package
 sha256 = "b8dbdd5dc77ac2c8b679ad29717c2b013a91a94541ea693fc8380633f5c823e2"
 signature = "58806ae5aa712433d7f465e31ad3a139ecd12315bb92f167b7e3a2cf0c2739129a0c6b9a07f67f1221de0fdcadfb838e10586e82af7d42d2cc113bec43fbe20b"
 
+[[plugin]]
+id = "onexconsole"
+name = "OneXConsole"
+category = "device"
+about = { en = "For the OneXPlayer: shows your OneXConsole presets in the quick menu and opens the app", de = "Für den OneXPlayer: zeigt deine Vorgaben aus OneXConsole im Schnellmenü und öffnet die App" }
+
 [[pack]]
 id = "home_layouts"
 name = "Alle Startseiten"

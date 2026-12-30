@@ -16,6 +16,7 @@ interface handler {
     }
 
     /// The state line of each of its tiles now, by the tile's key.
+    /// Kidō asks each time the quick menu opens.
     states: func(context: context) -> list<tuple<string, string>>;
 
     /// The player pressed the tile `tile` of the quick menu.

@@ -2,7 +2,7 @@
 //! It reads OneXConsole's database `core.db` and never writes it; the tables are those of
 //! OneXConsole 0.10.4-fix1. It reads the file as it is, without SQLite's lock, so that
 //! OneXConsole's own writes never wait on it; a read during a write can fail or see half of it,
-//! and the next change in the folder reads again.
+//! and the quick menu's next opening reads again.
 //!
 //! - The tile `presets` states how many presets there are; a press shows each preset with the
 //!   programs that start it.
