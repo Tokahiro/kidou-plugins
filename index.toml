@@ -82,11 +82,11 @@ id = "steamgriddb"
 name = "SteamGridDB"
 category = "source"
 about = { en = "Covers, heroes and logos from SteamGridDB, with your own key", de = "Cover, Hintergründe und Logos von SteamGridDB, mit deinem eigenen Schlüssel" }
-version = "1.1.2"
-api = "2.0.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/steamgriddb-1.1.2.kidouplug"
-sha256 = "8131f973f082f2c13c4f4359fbc137babf41ca4d51d5c284d9fe65afdae573c3"
-signature = "7fdc03bb4141a248d5baa3c951b9a0391b3dad917c060309a345e371a6729cca9bdac22fa6f130272d27d4635c78f694b6ba1a1a74f9e0e31c458aba46e82d00"
+version = "1.2.0"
+api = "2.1.0"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/steamgriddb-1.2.0.kidouplug"
+sha256 = "426ea9d278cd96e8584e3918090190822714d905041fb1d0ba1e7bf9bf1d11b4"
+signature = "b4761d70520f81901f3e3b5ac4ec01d4b4b2c1680d10f9eae480c7386e454462c202dd53a1015fbcc38d4592d8acc4317396a889022b4a272740192da6615405"
 
 [[plugin]]
 id = "igdb"
@@ -104,6 +104,11 @@ id = "onexconsole"
 name = "OneXConsole"
 category = "device"
 about = { en = "For the OneXPlayer: shows your OneXConsole presets in the quick menu and opens the app", de = "Für den OneXPlayer: zeigt deine Vorgaben aus OneXConsole im Schnellmenü und öffnet die App" }
+version = "1.1.0"
+api = "1.0.0"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/onexconsole-1.1.0.kidouplug"
+sha256 = "35130bf6b9e60fb08745d3d853805818283cc31be9ec32f04bc92fad9477b124"
+signature = "ebf150df533e9a385e267dc28b7e2f6871b10b76ed7d45af26cf3aa267ac86bdedb5612362c477e9b707b7cb6589315206ab949be04c09f26132fdf36d748e04"
 
 [[pack]]
 id = "home_layouts"
