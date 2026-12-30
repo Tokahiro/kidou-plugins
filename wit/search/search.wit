@@ -1,0 +1,33 @@
+// A search by title for a source plugin, on the types of `kidou:source` (../source): where Kidō
+// found no art of a game, or art of another one, the player picks the right game. A plugin whose
+// manifest says `search = true` exports `finder` beside `lookup`, as its world includes `search`
+// beside its category's world:
+//
+//     world my-source {
+//         include kidou:source/source@2.0.0;
+//         include kidou:search/search@1.0.0;
+//     }
+//
+// Kidō keeps the game the player picks and from then on asks `lookup.about` for it, with the
+// plugin's own id as the store and the match's key as the key. Kidō refuses a plugin whose
+// manifest says `search` without this export. The manifest's `api` is 2.1.0 or later, so a Kidō
+// without the search does not take the plugin.
+package kidou:search@1.0.0;
+
+interface finder {
+    use kidou:source/types@2.0.0.{setting, problem};
+
+    /// A game the source knows: its key there, its name, and the year it came out where the
+    /// source knows it.
+    record match { key: string, name: string, year: option<u16> }
+
+    /// The games the source finds for `title`, which the player typed or which is the game's own,
+    /// the likeliest first; none where it knows no such game. `settings` are the plugin's
+    /// settings, each with its value or its default.
+    find: func(title: string, settings: list<setting>) -> result<list<match>, problem>;
+}
+
+world search {
+    import kidou:host/http@1.1.0;
+    export finder;
+}

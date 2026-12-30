@@ -9,10 +9,16 @@ pub const BASE: &str = "https://www.steamgriddb.com/api/v2";
 /// The platforms of [`PLATFORMS`] whose own ids the art endpoints take
 /// (`/grids/<platform>/<id>`). A game of another platform is first found by its id through
 /// `/games/<platform>/<id>`, else by its title.
-pub const ART_PLATFORMS: &[&str] = &["steam"];
+pub const ART_PLATFORMS: &[&str] = &["steam", OWN];
 
-/// The platform at SteamGridDB of each store whose ids it knows, by the store's id.
-pub const PLATFORMS: &[(&str, &str)] = &[("steam", "steam"), ("gog", "gog"), ("gog_plugin", "gog")];
+/// The platform at SteamGridDB of each store whose ids it knows, by the store's id. A game the
+/// player picked in a search has this plugin's id for its store.
+pub const PLATFORMS: &[(&str, &str)] = &[
+    ("steam", "steam"),
+    ("gog", "gog"),
+    ("gog_plugin", "gog"),
+    ("steamgriddb", OWN),
+];
 
 /// The platform word for SteamGridDB's own game ids.
 pub const OWN: &str = "game";
