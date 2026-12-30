@@ -5,6 +5,7 @@ fn game(id: u64, name: &str, verified: bool) -> Game {
         id,
         name: name.to_owned(),
         verified,
+        release_date: None,
     }
 }
 

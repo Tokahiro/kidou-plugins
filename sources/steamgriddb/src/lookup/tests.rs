@@ -162,6 +162,10 @@ impl Rig {
         self.look_up("gog", id, title, kinds)
     }
 
+    fn search(&mut self, title: &str) -> Result<Vec<json::Game>, Problem> {
+        search(&mut self.http, &mut self.clock, title, &self.key)
+    }
+
     /// The addresses asked for so far, in order.
     fn urls(&self) -> Vec<String> {
         self.http.asked.iter().map(|(url, _)| url.clone()).collect()
@@ -647,6 +651,59 @@ fn a_store_without_a_platform_is_searched_for_by_title_alone() {
     let found = rig.look_up("epic", "sq", "Sample Quest", &[Kind::Hero]);
     assert_eq!(names(&found), [named(1302, "png"), named(1301, "png")]);
     assert_eq!(rig.urls().len(), 2);
+}
+
+#[test]
+fn a_title_searched_for_gives_every_game_found_in_steamgriddbs_order() {
+    let mut rig = Rig::new();
+    rig.answer(
+        &format!("{API}/search/autocomplete/Sample%20Quest"),
+        ok("search.json"),
+    );
+    let found = rig.search("Sample Quest\u{2122} ").unwrap();
+    let found = (found.iter())
+        .map(|game| (game.id, game.name.as_str(), game.year()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        found,
+        [
+            (901, "Sample Quest: Remastered", Some(2020)),
+            (902, "Sample Quest", None),
+            (903, "SAMPLE QUEST\u{2122}", Some(2010)),
+            (904, "Sample Quest", Some(2010)),
+        ]
+    );
+    assert_eq!(rig.urls().len(), 1, "one request, and no picture asked for");
+}
+
+#[test]
+fn a_search_with_nothing_to_find_or_no_answer_says_so() {
+    let search = |status: u16, body: &[u8], retry_after| {
+        let mut rig = Rig::new();
+        rig.answer(
+            &format!("{API}/search/autocomplete/Sample"),
+            answer(status, body, retry_after),
+        );
+        rig.search("Sample")
+    };
+    let none = br#"{"success":true,"data":[]}"#;
+    assert_eq!(search(200, none, None), Ok(Vec::new()));
+    assert_eq!(search(404, b"", None), Ok(Vec::new()));
+    assert_eq!(search(401, b"", None), Err(Problem::Refused));
+    assert_eq!(search(429, b"", Some(7)), Err(Problem::Later(7)));
+    assert!(matches!(search(400, b"", None), Err(Problem::Failed(_))));
+    let mut rig = Rig::new();
+    assert_eq!(rig.search(" \u{2122}!"), Ok(Vec::new()));
+    assert_eq!(rig.urls(), Vec::<String>::new());
+}
+
+#[test]
+fn a_game_the_player_picked_is_asked_for_by_steamgriddbs_own_id() {
+    let mut rig = Rig::new();
+    rig.answer(&square("game", "903"), ok("grids-square.json"));
+    let picked = rig.look_up("steamgriddb", "903", "", &[Kind::Square]);
+    assert!(!picked.unwrap().is_empty());
+    assert_eq!(rig.urls(), [square("game", "903")]);
 }
 
 #[test]

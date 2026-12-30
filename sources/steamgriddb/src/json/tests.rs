@@ -63,3 +63,24 @@ fn a_success_without_data_has_nothing() {
     assert_eq!(game(br#"{"success":true,"data":null}"#), Ok(None));
     assert_eq!(games(br#"{"success":true,"data":[]}"#), Ok(Vec::new()));
 }
+
+#[test]
+fn a_games_year_is_read_from_its_release_date() {
+    for (seconds, year) in [
+        ("0", Some(1970)),
+        ("-1", Some(1969)),
+        ("951782400", Some(2000)),
+        ("1577836799", Some(2019)),
+        ("1577836800", Some(2020)),
+        ("1709164800", Some(2024)),
+        ("1735689599", Some(2024)),
+        ("1735689600", Some(2025)),
+        ("null", None),
+        ("9223372036854775807", None),
+        ("-9223372036854775808", None),
+    ] {
+        let body = format!(r#"{{"success":true,"data":[{{"id":1,"release_date":{seconds}}}]}}"#);
+        let found = games(body.as_bytes()).unwrap();
+        assert_eq!(found[0].year(), year, "{seconds}");
+    }
+}

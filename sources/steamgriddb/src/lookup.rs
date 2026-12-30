@@ -195,6 +195,27 @@ pub fn about(
     kinds: &[Kind],
     key: &str,
 ) -> Result<Vec<Picked>, Problem> {
+    with_key(http, clock, key, |lookup| lookup.find(game, kinds))
+}
+
+/// The games SteamGridDB finds for `title`, in its order, for the player to pick from; none for a
+/// title with nothing to search for. `key` and what goes wrong are as [`about`] has them.
+pub fn search(
+    http: &mut dyn Http,
+    clock: &mut dyn Clock,
+    title: &str,
+    key: &str,
+) -> Result<Vec<json::Game>, Problem> {
+    with_key(http, clock, key, |lookup| lookup.named(title))
+}
+
+/// What `ask` gives of a lookup with the player's `key`, which no failure's text holds.
+fn with_key<T>(
+    http: &mut dyn Http,
+    clock: &mut dyn Clock,
+    key: &str,
+    ask: impl FnOnce(&mut Lookup<'_>) -> Result<T, Problem>,
+) -> Result<T, Problem> {
     let key = key.trim();
     if !shaped(key) {
         return Err(Problem::Refused);
@@ -205,7 +226,7 @@ pub fn about(
         last: None,
         bearer: format!("Bearer {key}"),
     };
-    lookup.find(game, kinds).map_err(|problem| match problem {
+    ask(&mut lookup).map_err(|problem| match problem {
         Problem::Failed(text) => Problem::Failed(scrub(&text, key)),
         problem => problem,
     })
@@ -288,16 +309,18 @@ impl Lookup<'_> {
 
     /// SteamGridDB's own id of the game of exactly this title (the rule of [`title::choose`]).
     fn by_title(&mut self, title: &str) -> Result<Option<u64>, Problem> {
+        Ok(title::choose(title, &self.named(title)?))
+    }
+
+    /// The games whose names match `title`, in SteamGridDB's order.
+    fn named(&mut self, title: &str) -> Result<Vec<json::Game>, Problem> {
         if title::normalized(title).is_empty() {
-            return Ok(None);
+            return Ok(Vec::new());
         }
         let request = api::search(title);
         match self.send(&request)? {
-            Reply::Answer(body) => {
-                let found = json::games(&body).map_err(|error| unread(&request, error))?;
-                Ok(title::choose(title, &found))
-            }
-            Reply::NotFound => Ok(None),
+            Reply::Answer(body) => json::games(&body).map_err(|error| unread(&request, error)),
+            Reply::NotFound => Ok(Vec::new()),
             Reply::Other(status, body) => Err(failed(&request, status, &body)),
         }
     }

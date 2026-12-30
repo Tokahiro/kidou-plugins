@@ -1,6 +1,7 @@
-//! SteamGridDB as a source plugin, with the manifest `plugin.toml`: art for any game, asked with
-//! the player's own key (the setting `api_key`), which goes to SteamGridDB's API and nowhere
-//! else: never to an image host, never into a problem's text. It gives no facts.
+//! SteamGridDB as a source plugin, with the manifest `plugin.toml`: art for any game, and the
+//! games a title finds, for the player to pick the right one. Both are asked with the player's own
+//! key (the setting `api_key`), which goes to SteamGridDB's API and nowhere else: never to an
+//! image host, never into a problem's text. It gives no facts.
 //!
 //! Its answers come from the network, so reading them must not panic (the release build aborts
 //! on a panic): no indexing, unwrapping or unchecked arithmetic outside the tests.
@@ -35,11 +36,20 @@ pub mod title;
 #[allow(clippy::same_length_and_capacity)]
 mod plugin {
     wit_bindgen::generate!({
-        world: "kidou:source/source@2.0.0",
-        path: ["../../wit/deps/host", "../../wit/source"],
+        inline: "
+            package kidou:steamgriddb;
+
+            world plugin {
+                include kidou:source/source@2.0.0;
+                include kidou:search/search@1.0.0;
+            }
+        ",
+        world: "kidou:steamgriddb/plugin",
+        path: ["../../wit/deps/host", "../../wit/source", "../../wit/search"],
         generate_all,
     });
 
+    use exports::kidou::search::finder::{self, Match};
     use exports::kidou::source::lookup::Guest;
     use kidou::host::http;
     use kidou::source::types::{
@@ -96,6 +106,40 @@ mod plugin {
         }
     }
 
+    impl From<lookup::Problem> for Problem {
+        fn from(problem: lookup::Problem) -> Self {
+            match problem {
+                lookup::Problem::Refused => Self::Refused(lookup::KEY.to_owned()),
+                lookup::Problem::Later(seconds) => Self::Later(seconds),
+                lookup::Problem::Failed(text) => Self::Failed(text),
+            }
+        }
+    }
+
+    /// The player's key among `settings`; empty while there is none.
+    fn key(settings: &[Setting]) -> &str {
+        (settings.iter())
+            .find(|setting| setting.key == lookup::KEY)
+            .and_then(|setting| match &setting.value {
+                Value::Text(text) => Some(text.as_str()),
+                Value::Switch(_) | Value::Choice(_) => None,
+            })
+            .unwrap_or_default()
+    }
+
+    impl finder::Guest for SteamGridDb {
+        fn find(title: String, settings: Vec<Setting>) -> Result<Vec<Match>, Problem> {
+            let found = lookup::search(&mut Host, &mut SystemClock, &title, key(&settings))?;
+            Ok((found.into_iter())
+                .map(|game| Match {
+                    key: game.id.to_string(),
+                    year: game.year(),
+                    name: game.name,
+                })
+                .collect())
+        }
+    }
+
     impl Guest for SteamGridDb {
         fn about(
             game: Game,
@@ -103,26 +147,14 @@ mod plugin {
             _language: Language,
             settings: Vec<Setting>,
         ) -> Result<Found, Problem> {
-            let key = (settings.iter())
-                .find(|setting| setting.key == lookup::KEY)
-                .and_then(|setting| match &setting.value {
-                    Value::Text(text) => Some(text.as_str()),
-                    Value::Switch(_) | Value::Choice(_) => None,
-                })
-                .unwrap_or_default();
             let kinds = (wanted.art.into_iter()).map(Kind::from).collect::<Vec<_>>();
             let asked = lookup::Game {
                 store: &game.store,
                 id: &game.key,
                 title: &game.title,
             };
-            let picked = lookup::about(&mut Host, &mut SystemClock, &asked, &kinds, key).map_err(
-                |problem| match problem {
-                    lookup::Problem::Refused => Problem::Refused(lookup::KEY.to_owned()),
-                    lookup::Problem::Later(seconds) => Problem::Later(seconds),
-                    lookup::Problem::Failed(text) => Problem::Failed(text),
-                },
-            )?;
+            let picked =
+                lookup::about(&mut Host, &mut SystemClock, &asked, &kinds, key(&settings))?;
             let art = (picked.into_iter())
                 .map(|picked| Art {
                     kind: picked.kind.into(),

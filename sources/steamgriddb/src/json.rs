@@ -53,6 +53,27 @@ pub struct Game {
     pub name: String,
     #[serde(default, deserialize_with = "or_default")]
     pub verified: bool,
+    /// When it came out, in seconds since 1970.
+    #[serde(default, deserialize_with = "or_default")]
+    pub release_date: Option<i64>,
+}
+
+impl Game {
+    /// The year it came out, where SteamGridDB knows it.
+    pub fn year(&self) -> Option<u16> {
+        // Days since 1 March of the year 0, whose civil calendar repeats every 146,097 days
+        // (Howard Hinnant's `civil_from_days`).
+        let days = self.release_date?.div_euclid(86_400).checked_add(719_468)?;
+        let (era, day) = (days.div_euclid(146_097), days.rem_euclid(146_097));
+        let leaps = (day / 1_460)
+            .checked_sub(day / 36_524)?
+            .checked_add(day / 146_096)?;
+        let year = day.checked_sub(leaps)? / 365;
+        let before = (year.checked_mul(365)?.checked_add(year / 4)?).checked_sub(year / 100)?;
+        // January and February end the year that began in March.
+        let next = i64::from(day.checked_sub(before)? >= 306);
+        u16::try_from(era.checked_mul(400)?.checked_add(year)?.checked_add(next)?).ok()
+    }
 }
 
 /// Why an answer gives nothing to use.

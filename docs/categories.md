@@ -26,6 +26,7 @@ Rules every category keeps:
 
 The interfaces of the WebAssembly categories are in [`wit/`](../wit).
 A `store` or `source` plugin with tiles also exports `kidou:tiles` 1.x ([`wit/tiles`](../wit/tiles)), which gets the presses.
+A `source` plugin whose manifest says `search = true` also exports `kidou:search` 1.x ([`wit/search`](../wit/search)): it finds games by title, so the player can pick the right one where Kidō found no art or the wrong art.
 [`devices/onexconsole`](../devices/onexconsole) is a device plugin built on them: it shows OneXConsole's presets on a OneXPlayer and opens OneXConsole.
 It isn't on Kidō's list yet.
 [`sources/steamgriddb`](../sources/steamgriddb) is a source plugin: it looks up art at SteamGridDB with the player's own key.
