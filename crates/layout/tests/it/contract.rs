@@ -42,6 +42,8 @@ const BROUGHT: &[(&str, &[&str])] = &[
     ("3.4.0", &[]),
     // No new name: `LayoutTheme` got `glows`.
     ("3.5.0", &[]),
+    // No new name: `LayoutTheme` got `left-trigger` and `right-trigger`.
+    ("3.6.0", &[]),
 ];
 
 /// The text of each file in the crate's `contract` folder: Home serves every one of them to a
