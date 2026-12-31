@@ -28,7 +28,7 @@ name = "Prozession"
 category = "layout"
 api = "3.6.0"
 version = "1.2.2"
-about = { en = "Home layout: the selected game's cover large on a lit stage, with store tabs", de = "Startseite: das Cover des gewählten Spiels groß auf einer beleuchteten Bühne, mit Tabs für die Stores" }
+about = { en = "Home layout: the selected game's cover large on a stage, with store tabs", de = "Startseite: das Cover des gewählten Spiels groß auf einer Bühne, mit Tabs für die Stores" }
 package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.2.2.kidouplug"
 sha256 = "dea01ce525ab667a58b67c5257ac8171ba47faa32e081b48caebe713b77d0cdd"
 signature = "2ca00e50b291adac3738825550dfb3b9368557cb88362c19806a12d7e883e5de8a27b282a4036ffce397b903e56b97f15864c1cdef4aed422852ebea30e9a301"

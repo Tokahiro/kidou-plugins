@@ -34,7 +34,7 @@ scroll = "stage"      # stage | row: Kidō slides the row, or the layout scrolls
 
 | Property | Holds |
 | --- | --- |
-| `tiles`, `focused`, `zone` | The row's games, the focused one, and where the focus is |
+| `tiles`, `focused`, `zone` | The row's games and, after them, „Alle Spiele“, which opens the Library; the focused one, and where the focus is |
 | `stage` | The focused game's cover at its large size, with `scroll = "stage"` only |
 | `hero` | The focused game's title, tagline and facts |
 | `tabs`, `tab` | The tabs' names in the player's language, and the chosen one |
@@ -75,6 +75,13 @@ Bind `shown` to the focus Home gives alone.
 Kidō waits for the frame from the last press on: a `Ring` that lights up later, such as under the mouse, still turns when the layout has to rest, and Kidō draws its own Home until the next start.
 A layout can't draw such a frame itself, as its animations end within 3 seconds.
 A layout that reads `moving-frame` says `api = "3.7.0"`.
+Contract 3.8.0 ends the row with a tile of Kidō's, „Alle Spiele“, which opens the Library.
+Its `covers` hold the covers of up to four games, and `missing` is true.
+A tap on it calls `activated` with its index, as on a game.
+While it's focused, `hero.shown` is false.
+Give the tile's `covers` to `Cover`, and the four stand over its name; `RowCover` does so already.
+A layout built for an earlier 3.x shows it as a game without art, by its name.
+A layout that reads `covers` says `api = "3.8.0"`.
 
 ## Contract Versions
 

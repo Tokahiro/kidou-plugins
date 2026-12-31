@@ -14,7 +14,7 @@ use slint_interpreter::{
     Struct, Value,
 };
 
-/// A game of Home's row, as the contract's `LayoutTile`.
+/// A game of Home's row, or „Alle Spiele“ at its end, as the contract's `LayoutTile`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Tile {
     pub title: SharedString,
@@ -27,6 +27,8 @@ pub struct Tile {
     /// A program's icon; an image of no width for a game.
     pub icon: Image,
     pub tint: Color,
+    /// The library's first covers on „Alle Spiele“; none on a game.
+    pub covers: Vec<Image>,
 }
 
 /// How long a title is, as the contract's `LayoutTitleLength`.
@@ -400,6 +402,12 @@ fn tile(tile: &Tile) -> Value {
         ("title-length", title_length(tile.title_length)),
         ("icon", Value::Image(tile.icon.clone())),
         ("tint", Value::Brush(Brush::SolidColor(tile.tint))),
+        (
+            "covers",
+            Value::Model(ModelRc::new(VecModel::from_iter(
+                tile.covers.iter().cloned().map(Value::Image),
+            ))),
+        ),
     ])
 }
 
