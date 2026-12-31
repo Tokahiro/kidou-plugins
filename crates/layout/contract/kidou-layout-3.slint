@@ -202,6 +202,10 @@ export struct LayoutTheme {
     lane-bend-top: float,
     lane-bend: float,
     reduced-motion: bool,
+    // Whether the focus frame's colors turn for a while after each selection: false once the
+    // player turned Bewegter Rahmen off, while motion is reduced and while Home is not in front.
+    // The preview in Settings gets it as Home would.
+    moving-frame: bool,
     // What the triggers that step the tabs say on the controller in use: LT and RT, or L2 and R2.
     left-trigger: string,
     right-trigger: string,

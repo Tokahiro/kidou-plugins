@@ -70,6 +70,7 @@ pub struct EmptyWords {
 
 /// Home's colors, units and lengths, as the contract's `LayoutTheme`; lengths in logical pixels.
 #[derive(Debug, Clone, Default, PartialEq)]
+#[allow(clippy::struct_excessive_bools)] // the contract's own fields
 pub struct Theme {
     pub text: Color,
     pub muted: Color,
@@ -126,6 +127,7 @@ pub struct Theme {
     pub lane_bend_top: f32,
     pub lane_bend: f32,
     pub reduced_motion: bool,
+    pub moving_frame: bool,
     pub left_trigger: SharedString,
     pub right_trigger: SharedString,
 }
@@ -521,6 +523,7 @@ fn theme(theme: &Theme) -> Value {
         ("lane-bend-top", number(theme.lane_bend_top)),
         ("lane-bend", number(theme.lane_bend)),
         ("reduced-motion", Value::Bool(theme.reduced_motion)),
+        ("moving-frame", Value::Bool(theme.moving_frame)),
         ("left-trigger", Value::String(theme.left_trigger.clone())),
         ("right-trigger", Value::String(theme.right_trigger.clone())),
     ])

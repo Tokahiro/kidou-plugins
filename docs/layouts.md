@@ -67,6 +67,14 @@ A layout that draws another glow of its own asks `glows` first and says `api = "
 Contract 3.6.0 adds `left-trigger` and `right-trigger` to the theme: what the controller in use calls the buttons that step the tabs, LT and RT or L2 and R2.
 A `Shoulder` whose `letters` you leave out shows the left one where it is `leading`, and the right one otherwise.
 A layout that leaves `letters` out or writes the names itself says `api = "3.6.0"`.
+Contract 3.7.0 adds `moving-frame` to the theme: whether the colours of the focus frame turn for 20 seconds after each selection.
+It's false while the player turned that off or reduced motion, and while Home isn't in front.
+The preview in Settings gets it as Home would.
+`Ring` already follows it: the turns start as `shown` becomes true, so give each tile a `Ring` of its own.
+Bind `shown` to the focus Home gives alone.
+Kidō waits for the frame from the last press on: a `Ring` that lights up later, such as under the mouse, still turns when the layout has to rest, and Kidō draws its own Home until the next start.
+A layout can't draw such a frame itself, as its animations end within 3 seconds.
+A layout that reads `moving-frame` says `api = "3.7.0"`.
 
 ## Contract Versions
 
@@ -106,6 +114,9 @@ The main ones:
 - No `for` over a number and no `for` inside a `for`.
 - Images are PNG, JPEG or SVG files of the layout, at most 4096 px a side, given to properties and never inside a `for`. No fonts: a layout uses Kidō's.
 - At most 256 files, 8 MiB each and 32 MiB together, with names of `A-Z a-z 0-9 . _ -`.
+
+These rules are for the layout's own files.
+Kidō's parts, such as `Ring`, may do more, and pass wherever a layout uses them.
 
 ## Pack and Try It
 

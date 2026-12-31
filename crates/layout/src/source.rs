@@ -47,6 +47,11 @@ fn name_of(url: &Url) -> Option<&str> {
         .filter(|name| !name.is_empty())
 }
 
+/// Whether `path` is a file Home serves itself, never one of the layout, which cannot take its name.
+pub(crate) fn is_served(path: &SourcePath) -> bool {
+    matches!(path, SourcePath::Url(url) if name_of(url).and_then(crate::served).is_some())
+}
+
 /// Sets `config` to read only `files`, and the files Home serves from memory; `images` collects
 /// what became of each image the layout names by a path.
 pub(crate) fn configure(
