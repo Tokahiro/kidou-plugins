@@ -302,6 +302,33 @@ fn the_check_refuses_what_keeps_home_awake_or_takes_its_focus_keys_or_files() {
     }
 }
 
+/// A ring's glow repeats its strips, and its line turns for longer than a layout may animate.
+#[test]
+fn the_parts_home_serves_pass_where_a_layouts_own_would_not() {
+    let check = |ring: &str| {
+        let text = format!(
+            "import {{ LayoutTheme }} from \"kidou-layout-3.slint\";
+             import {{ Ring, RingStyle }} from \"kidou-layout-parts-3.slint\";
+             export component Layout {{
+                 in property <LayoutTheme> theme;
+                 in property <[int]> tiles;
+                 for tile in root.tiles: Rectangle {{ {ring} }}
+             }}"
+        );
+        check(&Files::of([(kidou_layout::ROOT, text.as_bytes())]).expect("the test's files"))
+    };
+    for style in ["capsule", "cover", "soft"] {
+        let ring = format!("Ring {{ theme: root.theme; style: RingStyle.{style}; shown: true; }}");
+        assert_eq!(check(&ring), Ok(()), "{style}");
+    }
+    let slow = "Ring { theme: root.theme; radius: tile * 1px; animate radius { duration: 9s; } }";
+    let refused = check(slow).expect_err("an animation of the layout's own on a ring");
+    assert!(
+        refused.iter().any(|why| why.contains("runs longer")),
+        "{refused:?}"
+    );
+}
+
 #[test]
 fn a_layout_reaches_no_slint_file_outside_its_copy() {
     let outside = crate::folder("outside").join("other.slint");

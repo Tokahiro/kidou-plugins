@@ -13,7 +13,7 @@ use i_slint_compiler::expression_tree::{Callable, Expression};
 use i_slint_compiler::expression_types::{ImageReference, Unit};
 use i_slint_compiler::generator::OutputFormat;
 use i_slint_compiler::langtype::Type;
-use i_slint_compiler::object_tree::{self, Component, ElementRc, PropertyAnimation};
+use i_slint_compiler::object_tree::{self, Component, Element, ElementRc, PropertyAnimation};
 use i_slint_compiler::source_path::SourcePath;
 
 use crate::{Files, ROOT, block_on, source};
@@ -183,8 +183,28 @@ fn call_rules(name: &str, component: &Rc<Component>, roots: &[ElementRc], why: &
     });
 }
 
-/// The rules of one element of the component `name`: its kind, its repeat, its `changed`
-/// handlers and its animations.
+/// Whether `element` is written in a file Home serves itself, whose parts repeat few elements and
+/// come to rest within the time Home gives the frame. An element of the layout is not, whatever part
+/// it is of: a part's root comes after the place that uses it.
+fn by_home(element: &Element) -> bool {
+    element
+        .debug
+        .first()
+        .is_some_and(|at| source::is_served(at.node.source_file.path()))
+}
+
+/// Whether the time of `animation` is written in a file Home serves itself. The compiler moves an
+/// animated property to the root of its component, so the element that holds it does not tell.
+fn timed_by_home(animation: &ElementRc) -> bool {
+    animation
+        .borrow()
+        .binding("duration")
+        .and_then(|duration| duration.span.as_ref()?.source_file.clone())
+        .is_some_and(|file| source::is_served(file.path()))
+}
+
+/// The rules of one element of the component `name`, unless Home wrote it: its kind, its repeat,
+/// its `changed` handlers and its animations.
 fn element_rules(
     name: &str,
     element: &ElementRc,
@@ -192,6 +212,9 @@ fn element_rules(
     why: &mut Vec<String>,
 ) {
     let element = element.borrow();
+    if by_home(&element) {
+        return;
+    }
     if let ElementType::Builtin(builtin) = &element.base_type
         && REFUSED_ELEMENTS.contains(&builtin.name.as_str())
     {
@@ -227,8 +250,11 @@ fn element_rules(
                 .collect(),
             None => Vec::new(),
         };
-        for animation in animations {
-            if let Some(refusal) = animation_refusal(&animation) {
+        for animation in animations
+            .iter()
+            .filter(|animation| !timed_by_home(animation))
+        {
+            if let Some(refusal) = animation_refusal(animation) {
                 why.push(format!("{name}: the animation of {property} {refusal}"));
             }
         }
@@ -348,7 +374,7 @@ fn image_rules(
     (pixels, own)
 }
 
-/// Whether `component`, or a component it holds, repeats an element with `for`.
+/// Whether `component`, or a component it holds, repeats an element of the layout with `for`.
 fn repeats(component: &Rc<Component>, known: &mut HashMap<*const Component, bool>) -> bool {
     let key = Rc::as_ptr(component);
     if let Some(&found) = known.get(&key) {
@@ -361,7 +387,8 @@ fn repeats(component: &Rc<Component>, known: &mut HashMap<*const Component, bool
         found |= element
             .repeated
             .as_ref()
-            .is_some_and(|repeated| !repeated.is_conditional_element);
+            .is_some_and(|repeated| !repeated.is_conditional_element)
+            && !by_home(&element);
         if let ElementType::Component(inner) = &element.base_type {
             found |= repeats(inner, known);
         }
