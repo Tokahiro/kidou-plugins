@@ -75,8 +75,9 @@ component WholeWords inherits Text {
 
 // A game's portrait cover: its art, whose corners come painted, with the title set over art that
 // does not show it; for a game without art, the calm fallback with its title at the bottom left,
-// or for a program, the cover Kidō makes of its icon and colour; the title is written smaller where
-// its size would break a word or leave the cover. The ok dot in a disc at the top
+// or for a program, the cover Kidō makes of its icon and colour; with `covers`, the row's „Alle
+// Spiele“, those two by two over its title; the title is written smaller where its size would break
+// a word or leave the cover. The ok dot in a disc at the top
 // left marks a game that runs, and `badge`, where it is set, the store at the bottom right. A
 // resting cover carries a still gloss. Its shadow, ring and lift are the layout's.
 export component Cover inherits Rectangle {
@@ -87,6 +88,8 @@ export component Cover inherits Rectangle {
     in property <LayoutTitleLength> title-length;
     in property <image> icon;
     in property <color> tint;
+    // A tile's covers, for „Alle Spiele“.
+    in property <[image]> covers;
     in property <string> title;
     // The size of a short title set over art, and of the fallback's title.
     in property <length> title-size: 26 * root.theme.unit;
@@ -197,8 +200,19 @@ export component Cover inherits Rectangle {
     // The world symbol makes room for a title that would reach it, and goes where there is none.
     if root.fallback: Rectangle {
         property <length> head: root.running ? 44 * root.u : 0px;
+        // „Alle Spiele“: its covers two by two, each of the shape of this one, 8 apart, in the
+        // middle of the room over the name and 12 from the edges at least.
+        property <float> shape: self.width / self.height;
+        property <length> gap: 8 * root.u;
+        property <length> pad: 12 * root.u;
+        property <length> room: name.y - self.pad / 2 - self.pad;
+        property <length> tall: min(self.room - self.gap,
+            (self.width - 2 * self.pad - self.gap) / self.shape) / 2;
+        property <length> wide: self.tall * self.shape;
+        property <length> left: self.width / 2 - self.wide - self.gap / 2;
+        property <length> top: self.pad + self.room / 2 - self.tall - self.gap / 2;
 
-        if root.theme.world-symbol.width > 0: Image {
+        if root.covers.length == 0 && root.theme.world-symbol.width > 0: Image {
             property <length> rest: parent.height * 0.38 - self.height / 2;
 
             x: (parent.width - self.width) / 2;
@@ -213,9 +227,15 @@ export component Cover inherits Rectangle {
 
         name := WholeWords {
             // What the title keeps free under it, for the badge.
-            property <length> foot: max(48 * root.u, 20 * root.u + root.badge-height);
+            property <length> foot: root.covers.length > 0 ? 18 * root.u
+                : max(48 * root.u, 20 * root.u + root.badge-height);
 
-            x: 18 * root.u;
+            // „Alle Spiele“ from its covers' left edge, or in the middle where it is wider than they.
+            property <bool> fits: self.preferred-width <= parent.width - 2 * parent.left;
+
+            x: root.covers.length > 0 && self.fits ? parent.left : 18 * root.u;
+            horizontal-alignment: root.covers.length > 0 && !self.fits
+                ? TextHorizontalAlignment.center : TextHorizontalAlignment.left;
             y: parent.height - self.height - self.foot;
             width: parent.width - 36 * root.u;
             height: self.preferred-height;
@@ -227,6 +247,23 @@ export component Cover inherits Rectangle {
             line-height-factor: 1.15;
             color: root.theme.text;
             accessible-role: none;
+        }
+
+        for cover[index] in root.covers: Rectangle {
+            x: parent.left + Math.mod(index, 2) * (parent.wide + parent.gap);
+            y: parent.top + Math.floor(index / 2) * (parent.tall + parent.gap);
+            width: parent.wide;
+            height: parent.tall;
+            border-radius: root.radius / 2;
+            background: cover.width > 1 ? transparent : root.theme.white-08;
+
+            Image {
+                width: 100%;
+                height: 100%;
+                source: cover;
+                image-fit: fill;
+                accessible-role: none;
+            }
         }
     }
 

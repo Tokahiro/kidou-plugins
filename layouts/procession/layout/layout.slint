@@ -1,6 +1,6 @@
-// Startseite Prozession as a layout plugin: the focused game's 2:3 cover large on a lit floor at
-// the left, the games after it waiting small in a line on the same floor at the right, and the
-// kicker, the title and the facts above the line. The store tabs stand at the top, which LT and
+// Startseite Prozession as a layout plugin: the focused game's 2:3 cover large on a stage at the
+// left, the games after it waiting small in a line on the same foot at the right, and the kicker,
+// the title and the facts above the line. The store tabs stand at the top, which LT and
 // RT step. The stage stays where it is and the games walk onto it from the line, so the focus
 // never travels across the screen. It has no actions of its own: A plays and X opens the game.
 
@@ -123,6 +123,7 @@ component ProcessionCover {
         title-length: root.tile.title-length;
         icon: root.tile.icon;
         tint: root.tile.tint;
+        covers: root.tile.covers;
         title: root.tile.title;
         // As the Library's cover 261 wide sets them, grown with the cover.
         title-size: 26 * root.u * root.wide / 261;
@@ -201,23 +202,19 @@ export component Layout {
     property <length> line-x: Sizes.line-x(root.margin / root.u, root.scale) * root.u;
     property <length> line-top: root.floor - Sizes.next-height * root.scale * root.u;
 
-    // The lit floor the covers stand on: a band of the accent's light along their feet, as
-    // strong as Leuchten says, over a calm hairline that stays when Leuchten is off.
-    if !root.empty: Rectangle {
-        y: root.floor - 64 * root.u;
-        width: 100%;
-        height: 224 * root.u;
-        background: @linear-gradient(180deg, transparent 0%,
-            root.theme.accent-mid.with-alpha(root.theme.glow-alpha-soft) 29%,
-            root.theme.accent-mid.with-alpha(root.theme.glow-alpha-soft * 0.35) 55%,
-            transparent 100%);
-    }
-    if !root.empty: Rectangle {
-        y: root.floor;
-        width: 100%;
-        height: 1px;
-        background: @linear-gradient(90deg, root.theme.white-20 0%, root.theme.white-08 60%,
-            transparent 100%);
+    // A soft dark ellipse behind the words, as wide as their facts, so that they read over pale
+    // art: Home's dark scrim fades out where they lie. The tabs and the covers stand over it.
+    if root.hero.shown: Rectangle {
+        property <length> half: min(facts.preferred-width, words.width) / 2;
+        property <length> foot: up-next.y + up-next.height;
+        property <length> across: self.half + 330 * root.u;
+        property <length> down: (self.foot - words.y) / 2 + 146 * root.u;
+        property <length> centre-x: words.x + self.half;
+        property <length> centre-y: (words.y + self.foot) / 2;
+
+        background: @radial-gradient(ellipse self.across self.down
+            at self.centre-x self.centre-y,
+            #000000a6 0%, #0000009f 50%, #00000053 80%, #00000000 100%);
     }
 
     // The store tabs at the top, between the pills of LT and RT.
@@ -323,7 +320,8 @@ export component Layout {
 
     // The game's words above the line, 64 under the stage's top and 24 clear of the line's
     // label: the title takes the room between.
-    if root.hero.shown: VerticalLayout {
+    words := VerticalLayout {
+        visible: root.hero.shown;
         x: root.line-x;
         y: root.top + 64 * root.u;
         width: root.width - root.margin - self.x;
@@ -349,10 +347,10 @@ export component Layout {
         }
     }
 
-    // The line's label, 24 above its covers, while a game waits in it. Its place holds without
-    // it, so that the words above keep the same room.
+    // The line's label, 24 above its covers, while a game waits in it before „Alle Spiele“. Its
+    // place holds without it, so that the words above keep the same room.
     up-next := Kicker {
-        visible: root.tiles.length > root.focused + 1;
+        visible: root.tiles.length > root.focused + 2;
         x: root.line-x;
         y: root.line-top - 24 * root.u - self.height;
         width: self.preferred-width;

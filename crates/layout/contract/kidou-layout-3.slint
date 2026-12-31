@@ -72,6 +72,9 @@ export struct LayoutTile {
     icon: image,
     // The program's colour, under its icon.
     tint: color,
+    // On the row's last tile, „Alle Spiele“, which opens the Library: the covers of up to four of
+    // its games, as `art` is; an image of no width for one with no art, or not yet. None on a game.
+    covers: [image],
 }
 
 // A fact of the focused game: a symbol, in its color, and its words.
