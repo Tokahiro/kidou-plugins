@@ -69,7 +69,10 @@ A `Shoulder` whose `letters` you leave out shows the left one where it is `leadi
 A layout that leaves `letters` out or writes the names itself says `api = "3.6.0"`.
 Contract 3.7.0 adds `moving-frame` to the theme: whether the colours of the focus frame turn for 20 seconds after each selection.
 It's false while the player turned that off or reduced motion, and while Home isn't in front.
+The preview in Settings gets it as Home would.
 `Ring` already follows it: the turns start as `shown` becomes true, so give each tile a `Ring` of its own.
+Bind `shown` to the focus Home gives alone.
+Kidō waits for the frame from the last press on: a `Ring` that lights up later, such as under the mouse, still turns when the layout has to rest, and Kidō draws its own Home until the next start.
 A layout can't draw such a frame itself, as its animations end within 3 seconds.
 A layout that reads `moving-frame` says `api = "3.7.0"`.
 
