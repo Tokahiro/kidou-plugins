@@ -64,10 +64,17 @@ const COVER: (&str, &str) = (
     include_str!("../contract/kidou-layout-cover-3.slint"),
 );
 
-/// The text of `name`, where it is a file Home serves itself: [`CONTRACT`], [`PARTS`] or
-/// [`COVER`].
+/// The hero's words [`PARTS`] exports, by its name, as (name, text): Home serves it from memory
+/// too.
+const HERO: (&str, &str) = (
+    "kidou-layout-hero-3.slint",
+    include_str!("../contract/kidou-layout-hero-3.slint"),
+);
+
+/// The text of `name`, where it is a file Home serves itself: [`CONTRACT`], [`PARTS`], [`COVER`] or
+/// [`HERO`].
 fn served(name: &str) -> Option<&'static str> {
-    [CONTRACT, PARTS, COVER]
+    [CONTRACT, PARTS, COVER, HERO]
         .into_iter()
         .find(|(served, _)| *served == name)
         .map(|(_, text)| text)
