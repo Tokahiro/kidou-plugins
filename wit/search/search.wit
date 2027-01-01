@@ -4,18 +4,17 @@
 // beside its category's world:
 //
 //     world my-source {
-//         include kidou:source/source@2.0.0;
+//         include kidou:source/source@3.0.0;
 //         include kidou:search/search@1.0.0;
 //     }
 //
 // Kidō keeps the game the player picks and from then on asks `lookup.about` for it, with the
 // plugin's own id as the store and the match's key as the key. Kidō refuses a plugin whose
-// manifest says `search` without this export. The manifest's `api` is 2.1.0 or later, so a Kidō
-// without the search does not take the plugin.
+// manifest says `search` without this export.
 package kidou:search@1.0.0;
 
 interface finder {
-    use kidou:source/types@2.0.0.{setting, problem};
+    use kidou:source/types@3.0.0.{setting, problem};
 
     /// A game the source knows: its key there, its name, and the year it came out where the
     /// source knows it.

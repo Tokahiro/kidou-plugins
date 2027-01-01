@@ -156,7 +156,7 @@ fn retry_after(answer: &Answer) -> Option<u32> {
 #[allow(clippy::same_length_and_capacity, unsafe_code)]
 mod plugin {
     wit_bindgen::generate!({
-        world: "kidou:source/source@2.0.0",
+        world: "kidou:source/source@3.0.0",
         path: ["../../wit/deps/host", "../../wit/source"],
         generate_all,
     });
@@ -217,6 +217,7 @@ mod plugin {
                             value: row.value,
                         })
                         .collect(),
+                    length: None,
                 }),
                 Err(crate::Problem::Later(seconds)) => Err(Problem::Later(seconds)),
                 Err(crate::Problem::Failed(why)) => Err(Problem::Failed(why)),

@@ -1,10 +1,10 @@
 id = "igdb"
 name = "IGDB"
 badge = "IGDB"
-version = "1.0.2"
+version = "1.1.0"
 author = "Kidō"
 category = "source"
-api = "2.0.0"
+api = "3.0.0"
 
 [grants]
 network = ["id.twitch.tv", "api.igdb.com"]

@@ -1,7 +1,7 @@
 // A source plugin: art and facts for any game, in WIT, on the `http` import of `kidou:host`
 // (../deps/host). Kidō calls it only while the player has it on, for the games whose art it
 // needs and for the game whose page shows, and keeps what it gives.
-package kidou:source@2.0.0;
+package kidou:source@3.0.0;
 
 interface types {
     enum language { english, german }
@@ -36,7 +36,10 @@ interface types {
     /// most, the credit among them.
     record fact { label: string, value: string }
 
-    record found { art: list<art>, facts: list<fact> }
+    /// What the plugin found. `length`: how many minutes the game takes, where the first row of
+    /// `facts` tells it. From the first minute played until the game was played that long, Kidō
+    /// adds how much is left in a row under it.
+    record found { art: list<art>, facts: list<fact>, length: option<u32> }
 
     /// Why there is no answer. `refused`: the service refused what the player typed in for the
     /// setting of this key, which Kidō says next to it until the player types in another.
