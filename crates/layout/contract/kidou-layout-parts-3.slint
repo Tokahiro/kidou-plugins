@@ -199,8 +199,10 @@ component RingGlow {
 component TurningLine inherits Rectangle {
     in property <LayoutTheme> theme;
 
-    // The turns still to come.
-    property <float> left: 5;
+    // The steps still to come, and the turns. Each step has the whole window drawn, so they are 24
+    // a second: an `animate` would take as many as the display has.
+    property <int> steps: 480;
+    property <float> left: root.steps / 96;
     // Where the gradient ends, clockwise from the top. On a square it turns evenly, and from there
     // it is stretched to the element's shape: even steps of the gradient's own angle creep along a
     // wide row and jump at its ends.
@@ -218,10 +220,12 @@ component TurningLine inherits Rectangle {
 
     out property <float> strength: min(1, 4 * root.left);
 
-    animate left { duration: 20s; }
-
-    init => {
-        root.left = 0;
+    Timer {
+        interval: 4s / 96;
+        running: root.steps > 0 && root.theme.moving-frame;
+        triggered => {
+            root.steps -= 1;
+        }
     }
 
     opacity: root.strength;

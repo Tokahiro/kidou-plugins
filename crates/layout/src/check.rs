@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use i_slint_compiler::CompilerConfiguration;
+use i_slint_compiler::builtin_functions::BuiltinFunction;
 use i_slint_compiler::diagnostics::{BuildDiagnostics, DiagnosticLevel};
 use i_slint_compiler::element_type::ElementType;
 use i_slint_compiler::expression_tree::{Callable, Expression};
@@ -96,11 +97,11 @@ pub fn check(files: &Files) -> Result<(), Vec<String>> {
     document.visit_all_used_components(|component| {
         let name = &component.id;
         call_rules(name, component, &roots, &mut why);
-        if !component.timers.borrow().is_empty() {
-            why.push(format!("{name}: a Timer"));
-        }
         object_tree::recurse_elem_including_sub_components(component, &(), &mut |element, ()| {
             element_rules(name, element, &mut nested, &mut why);
+            if own_timer(element) {
+                why.push(format!("{name}: a Timer"));
+            }
         });
         object_tree::visit_all_expressions(component, |expression, _| {
             expression.visit_recursive(&mut |expression| {
@@ -108,6 +109,7 @@ pub fn check(files: &Files) -> Result<(), Vec<String>> {
                     function: Callable::Builtin(function),
                     ..
                 } = expression
+                    && !updates_timers(expression)
                 {
                     let called = format!("{function:?}");
                     let called = called.split('(').next().unwrap_or_default();
@@ -184,7 +186,7 @@ fn call_rules(name: &str, component: &Rc<Component>, roots: &[ElementRc], why: &
 }
 
 /// Whether `element` is written in a file Home serves itself, whose parts repeat few elements and
-/// come to rest within the time Home gives the frame. An element of the layout is not, whatever part
+/// come to rest by themselves. An element of the layout is not, whatever part
 /// it is of: a part's root comes after the place that uses it.
 fn by_home(element: &Element) -> bool {
     element
@@ -193,14 +195,27 @@ fn by_home(element: &Element) -> bool {
         .is_some_and(|at| source::is_served(at.node.source_file.path()))
 }
 
-/// Whether the time of `animation` is written in a file Home serves itself. The compiler moves an
-/// animated property to the root of its component, so the element that holds it does not tell.
-fn timed_by_home(animation: &ElementRc) -> bool {
-    animation
-        .borrow()
-        .binding("duration")
-        .and_then(|duration| duration.span.as_ref()?.source_file.clone())
-        .is_some_and(|file| source::is_served(file.path()))
+/// Whether the component that holds `element` has a Timer that Home did not write. Slint takes a
+/// Timer out of the elements.
+fn own_timer(element: &ElementRc) -> bool {
+    let component = element.borrow().enclosing_component.upgrade();
+    component.is_some_and(|component| {
+        component.timers.borrow().iter().any(|timer| {
+            let timer = timer.element.upgrade();
+            timer.is_none_or(|timer| !by_home(&timer.borrow()))
+        })
+    })
+}
+
+/// Whether `expression` is the call Slint makes of a Timer, which has a rule of its own.
+fn updates_timers(expression: &Expression) -> bool {
+    matches!(
+        expression,
+        Expression::FunctionCall {
+            function: Callable::Builtin(BuiltinFunction::UpdateTimers),
+            ..
+        }
+    )
 }
 
 /// The rules of one element of the component `name`, unless Home wrote it: its kind, its repeat,
@@ -238,7 +253,8 @@ fn element_rules(
             why.push(format!("{name}: a `for` inside a `for` in {}", element.id));
         }
     }
-    if !element.change_callbacks.is_empty() {
+    let mut handlers = element.change_callbacks.values();
+    if handlers.any(|handlers| !handlers.borrow().iter().all(updates_timers)) {
         why.push(format!("{name}: a `changed` handler on {}", element.id));
     }
     for (property, binding) in element.bindings_including_synthetic() {
@@ -250,10 +266,7 @@ fn element_rules(
                 .collect(),
             None => Vec::new(),
         };
-        for animation in animations
-            .iter()
-            .filter(|animation| !timed_by_home(animation))
-        {
+        for animation in &animations {
             if let Some(refusal) = animation_refusal(animation) {
                 why.push(format!("{name}: the animation of {property} {refusal}"));
             }
