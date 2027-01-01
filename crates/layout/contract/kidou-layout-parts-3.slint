@@ -222,7 +222,7 @@ component TurningLine inherits Rectangle {
 
     Timer {
         interval: 4s / 96;
-        running: root.steps > 0;
+        running: root.steps > 0 && root.theme.moving-frame;
         triggered => {
             root.steps -= 1;
         }

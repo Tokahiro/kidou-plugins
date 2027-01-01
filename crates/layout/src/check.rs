@@ -109,12 +109,11 @@ pub fn check(files: &Files) -> Result<(), Vec<String>> {
                     function: Callable::Builtin(function),
                     ..
                 } = expression
+                    && !updates_timers(expression)
                 {
                     let called = format!("{function:?}");
                     let called = called.split('(').next().unwrap_or_default();
-                    // `UpdateTimers` is what Slint makes of a Timer, which has a rule of its own.
-                    let pure = function.is_pure() || called == "UpdateTimers";
-                    if !pure || called == "AnimationTick" {
+                    if !function.is_pure() || called == "AnimationTick" {
                         why.push(format!("{name}: a call of {called}"));
                     }
                 }
@@ -187,7 +186,7 @@ fn call_rules(name: &str, component: &Rc<Component>, roots: &[ElementRc], why: &
 }
 
 /// Whether `element` is written in a file Home serves itself, whose parts repeat few elements and
-/// come to rest within the time Home gives the frame. An element of the layout is not, whatever part
+/// come to rest by themselves. An element of the layout is not, whatever part
 /// it is of: a part's root comes after the place that uses it.
 fn by_home(element: &Element) -> bool {
     element
@@ -208,25 +207,15 @@ fn own_timer(element: &ElementRc) -> bool {
     })
 }
 
-/// Whether `handler` is what Slint makes of a Timer, which has a rule of its own.
-fn updates_timers(handler: &Expression) -> bool {
+/// Whether `expression` is the call Slint makes of a Timer, which has a rule of its own.
+fn updates_timers(expression: &Expression) -> bool {
     matches!(
-        handler,
+        expression,
         Expression::FunctionCall {
             function: Callable::Builtin(BuiltinFunction::UpdateTimers),
             ..
         }
     )
-}
-
-/// Whether the time of `animation` is written in a file Home serves itself. The compiler moves an
-/// animated property to the root of its component, so the element that holds it does not tell.
-fn timed_by_home(animation: &ElementRc) -> bool {
-    animation
-        .borrow()
-        .binding("duration")
-        .and_then(|duration| duration.span.as_ref()?.source_file.clone())
-        .is_some_and(|file| source::is_served(file.path()))
 }
 
 /// The rules of one element of the component `name`, unless Home wrote it: its kind, its repeat,
@@ -277,10 +266,7 @@ fn element_rules(
                 .collect(),
             None => Vec::new(),
         };
-        for animation in animations
-            .iter()
-            .filter(|animation| !timed_by_home(animation))
-        {
+        for animation in &animations {
             if let Some(refusal) = animation_refusal(animation) {
                 why.push(format!("{name}: the animation of {property} {refusal}"));
             }
