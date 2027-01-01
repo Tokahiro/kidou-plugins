@@ -263,7 +263,8 @@ export component Cover inherits Rectangle {
             // 18 px of the art's own, which the cover may stretch: by the lesser way, so that no pale
             // corner stays under the shade.
             radius: 18 * min(root.width / root.art.width, root.height / root.art.height);
-            unit: root.u;
+            // Longer on a cover wider than the Library's, whose name is larger too.
+            unit: max(root.u, root.width / 261);
         }
 
         name := WholeWords {
