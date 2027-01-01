@@ -10,7 +10,7 @@ A plugin with code runs in a sandbox and reaches only what its manifest asks for
 | Category | Adds | Built with | May ask for | Runs |
 | --- | --- | --- | --- | --- |
 | `store` | A store's or launcher's games, their launches and links; settings rows and quick-menu tiles | WebAssembly, `kidou:store` 3.x | Registry keys, folders, link schemes, art hosts, the player's server | At start; dropped where its store isn't found |
-| `source` | Art and facts for any game; settings rows and quick-menu tiles | WebAssembly, `kidou:source` 2.x | Art hosts, `https` hosts it asks itself | At its first call |
+| `source` | Art and facts for any game; settings rows and quick-menu tiles | WebAssembly, `kidou:source` 3.x | Art hosts, `https` hosts it asks itself | At its first call |
 | `device` | Support for a device and its maker's app: settings rows and quick-menu tiles | WebAssembly, `kidou:device` 1.x | Registry keys, folders, link schemes, a shortcut | Only on a device it serves |
 | `events` | Acts when a game starts or ends; settings rows and quick-menu tiles | WebAssembly, `kidou:events` 1.x | Registry keys, folders, link schemes | At the events it names |
 | `layout` | A Home layout | Slint, the layout contract 3.x | Nothing | Only while chosen |
@@ -28,7 +28,7 @@ Rules every category keeps:
 
 The interfaces of the WebAssembly categories are in [`wit/`](../wit).
 A `store` or `source` plugin with tiles also exports `kidou:tiles` 1.x ([`wit/tiles`](../wit/tiles)), which gets the presses.
-A `source` plugin whose manifest says `search = true` also exports `kidou:search` 1.x ([`wit/search`](../wit/search)): it finds games by title, so the player can pick the right one where Kidō found no art or the wrong art. Its `api` is 2.1.0 or later.
+A `source` plugin whose manifest says `search = true` also exports `kidou:search` 1.x ([`wit/search`](../wit/search)): it finds games by title, so the player can pick the right one where Kidō found no art or the wrong art.
 [`devices/onexconsole`](../devices/onexconsole) is a device plugin built on them: it shows OneXConsole's presets on a OneXPlayer and opens OneXConsole.
 [`sources/steamgriddb`](../sources/steamgriddb) is a source plugin: it looks up art at SteamGridDB with the player's own key.
 [`sources/igdb`](../sources/igdb) gives a game's time to beat from IGDB with the player's own Twitch app.

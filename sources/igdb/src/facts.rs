@@ -9,11 +9,12 @@ pub enum Language {
     German,
 }
 
-/// A row of facts, as `kidou:source`'s `fact`.
+/// A row of facts, as `kidou:source`'s `fact`, and the time it tells in minutes.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Row {
     pub label: String,
     pub value: String,
+    pub minutes: u32,
 }
 
 /// The one time to beat Kidō's ADR-0024 shows: the main story's, else the one with the extras,
@@ -34,6 +35,7 @@ pub fn row(beat: TimeToBeat, language: Language) -> Option<Row> {
             Language::English => format!("≈ {hours} h"),
             Language::German => format!("≈ {hours} Std."),
         },
+        minutes,
     })
 }
 
@@ -41,10 +43,11 @@ pub fn row(beat: TimeToBeat, language: Language) -> Option<Row> {
 mod tests {
     use super::{Language, Row, TimeToBeat, row};
 
-    fn told(label: &str, value: &str) -> Row {
+    fn told(label: &str, value: &str, minutes: u32) -> Row {
         Row {
             label: label.to_owned(),
             value: value.to_owned(),
+            minutes,
         }
     }
 
@@ -57,16 +60,16 @@ mod tests {
         };
         assert_eq!(
             row(all, Language::English),
-            Some(told("Main story", "≈ 8 h"))
+            Some(told("Main story", "≈ 8 h", 480))
         );
         assert_eq!(
             row(all, Language::German),
-            Some(told("Hauptstory", "≈ 8 Std."))
+            Some(told("Hauptstory", "≈ 8 Std.", 480))
         );
         let extras = TimeToBeat { main: None, ..all };
         assert_eq!(
             row(extras, Language::English),
-            Some(told("With extras", "≈ 10 h"))
+            Some(told("With extras", "≈ 10 h", 629))
         );
         let complete = TimeToBeat {
             complete: Some(1230),
@@ -74,7 +77,7 @@ mod tests {
         };
         assert_eq!(
             row(complete, Language::German),
-            Some(told("Komplett", "≈ 21 Std."))
+            Some(told("Komplett", "≈ 21 Std.", 1230))
         );
     }
 
@@ -86,7 +89,7 @@ mod tests {
         };
         assert_eq!(
             row(short, Language::English),
-            Some(told("With extras", "≈ 1 h"))
+            Some(told("With extras", "≈ 1 h", 5))
         );
         assert_eq!(row(TimeToBeat::default(), Language::German), None);
     }

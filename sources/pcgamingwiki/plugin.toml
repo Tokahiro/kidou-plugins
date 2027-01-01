@@ -1,11 +1,11 @@
 id = "pcgamingwiki"
 name = "PCGamingWiki"
 badge = "PCGW"
-version = "1.0.3"
+version = "1.0.4"
 author = "Kidō"
 homepage = "https://www.pcgamingwiki.com"
 category = "source"
-api = "2.0.0"
+api = "3.0.0"
 
 [grants]
 network = [

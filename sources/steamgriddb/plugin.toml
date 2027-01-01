@@ -1,10 +1,10 @@
 id = "steamgriddb"
 name = "SteamGridDB"
 badge = "SGDB"
-version = "1.2.0"
+version = "1.2.1"
 author = "Kidō"
 category = "source"
-api = "2.1.0"
+api = "3.0.0"
 search = true
 
 [grants]

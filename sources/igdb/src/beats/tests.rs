@@ -99,22 +99,22 @@ fn ask<'a>(store: &'a str, store_id: &'a str) -> Ask<'a> {
     }
 }
 
-fn row(label: &str, value: &str) -> Row {
+fn row(label: &str, value: &str, minutes: u32) -> Row {
     Row {
         label: label.to_owned(),
         value: value.to_owned(),
+        minutes,
     }
-}
-
-fn portal_rows() -> Vec<Row> {
-    vec![row("Main story", "≈ 8 h")]
 }
 
 #[test]
 fn a_token_then_the_game_by_its_store_id_then_its_times() {
     let mut http = FakeHttp::default();
     portal(&mut http);
-    assert_eq!(about(&mut http, &ask("steam", "620")), Ok(portal_rows()));
+    assert_eq!(
+        about(&mut http, &ask("steam", "620")),
+        Ok(Some(row("Main story", "≈ 8 h", 480)))
+    );
     let [twitch, listed, times] = &http.posted[..] else {
         panic!("three posts");
     };
@@ -164,7 +164,7 @@ fn a_german_row_and_a_gog_game_under_igdb_s_source_5() {
     };
     assert_eq!(
         about(&mut http, &german),
-        Ok(vec![row("Hauptstory", "≈ 8 Std.")])
+        Ok(Some(row("Hauptstory", "≈ 8 Std.", 480)))
     );
     assert!(http.posted[1].body.contains("external_game_source = 5;"));
 }
@@ -201,7 +201,7 @@ fn nothing_is_asked_without_the_facts_both_settings_or_an_igdb_source() {
     for each in &unasked {
         let mut http = FakeHttp::default();
         portal(&mut http);
-        assert_eq!(about(&mut http, each), Ok(Vec::new()));
+        assert_eq!(about(&mut http, each), Ok(None));
         assert!(http.posted.is_empty());
     }
 }
@@ -227,7 +227,7 @@ type Case = (
     Vec<Result<Answer, Unsent>>,
     Vec<Result<Answer, Unsent>>,
     Vec<Result<Answer, Unsent>>,
-    Result<Vec<Row>, Problem>,
+    Result<Option<Row>, Problem>,
 );
 
 fn each_case(cases: Vec<Case>) {
@@ -244,11 +244,11 @@ fn each_case(cases: Vec<Case>) {
     }
 }
 
-fn refused(key: &str) -> Result<Vec<Row>, Problem> {
+fn refused(key: &str) -> Result<Option<Row>, Problem> {
     Err(Problem::Refused(key.to_owned()))
 }
 
-fn failed(why: &str) -> Result<Vec<Row>, Problem> {
+fn failed(why: &str) -> Result<Option<Row>, Problem> {
     Err(Problem::Failed(why.to_owned()))
 }
 
@@ -302,35 +302,35 @@ fn empty_answers() {
             vec![token(TOKEN_ONE)],
             vec![ok("[]")],
             vec![],
-            Ok(vec![]),
+            Ok(None),
         ),
         (
             "IGDB knows no time to beat",
             vec![token(TOKEN_ONE)],
             vec![ok(r#"[{"id":9,"game":72}]"#)],
             vec![ok("[]")],
-            Ok(vec![]),
+            Ok(None),
         ),
         (
             "IGDB's times are all zero",
             vec![token(TOKEN_ONE)],
             vec![ok(r#"[{"id":9,"game":72}]"#)],
             vec![ok(r#"[{"id":3,"hastily":0}]"#)],
-            Ok(vec![]),
+            Ok(None),
         ),
         (
             "IGDB tells the main story alone",
             vec![token(TOKEN_ONE)],
             vec![ok(r#"[{"id":9,"game":72}]"#)],
             vec![ok(r#"[{"id":3,"hastily":5400}]"#)],
-            Ok(vec![row("Main story", "≈ 2 h")]),
+            Ok(Some(row("Main story", "≈ 2 h", 90))),
         ),
         (
             "IGDB tells no main story",
             vec![token(TOKEN_ONE)],
             vec![ok(r#"[{"id":9,"game":72}]"#)],
             vec![ok(r#"[{"id":3,"normally":9000,"completely":18000}]"#)],
-            Ok(vec![row("With extras", "≈ 3 h")]),
+            Ok(Some(row("With extras", "≈ 3 h", 150))),
         ),
     ]);
 }

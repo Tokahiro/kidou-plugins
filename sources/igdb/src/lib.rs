@@ -41,28 +41,26 @@ pub struct Ask<'a> {
 
 /// The row of facts IGDB tells for `ask`, if any. Nothing, and no request, while the facts are not
 /// wanted, a setting is empty or the game's store has no source at IGDB.
-pub fn about(http: &mut dyn Post, ask: &Ask<'_>) -> Result<Vec<Row>, Problem> {
+pub fn about(http: &mut dyn Post, ask: &Ask<'_>) -> Result<Option<Row>, Problem> {
     if !ask.facts {
-        return Ok(Vec::new());
+        return Ok(None);
     }
     let credentials = api::Credentials::of(ask.client_id, ask.client_secret);
     let Some(credentials) = credentials.map_err(Problem::Refused)? else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
     let Some(source) = api::source(ask.store) else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
     let beat = beats::time_to_beat(http, ask.store_id, source, &credentials)?;
-    Ok(Vec::from_iter(
-        beat.and_then(|beat| facts::row(beat, ask.language)),
-    ))
+    Ok(beat.and_then(|beat| facts::row(beat, ask.language)))
 }
 
 #[cfg(target_arch = "wasm32")]
 #[allow(clippy::same_length_and_capacity, unsafe_code)]
 mod plugin {
     wit_bindgen::generate!({
-        world: "kidou:source/source@2.0.0",
+        world: "kidou:source/source@3.0.0",
         path: ["../../wit/deps/host", "../../wit/source"],
         generate_all,
     });
@@ -132,9 +130,10 @@ mod plugin {
                 client_secret: text(&settings, CLIENT_SECRET),
             };
             match crate::about(&mut Host, &ask) {
-                Ok(rows) => Ok(Found {
+                Ok(row) => Ok(Found {
                     art: Vec::new(),
-                    facts: (rows.into_iter())
+                    length: row.as_ref().map(|row| row.minutes),
+                    facts: (row.into_iter())
                         .map(|row| Fact {
                             label: row.label,
                             value: row.value,

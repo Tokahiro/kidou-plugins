@@ -40,7 +40,7 @@ mod plugin {
             package kidou:steamgriddb;
 
             world plugin {
-                include kidou:source/source@2.0.0;
+                include kidou:source/source@3.0.0;
                 include kidou:search/search@1.0.0;
             }
         ",
@@ -165,6 +165,7 @@ mod plugin {
             Ok(Found {
                 art,
                 facts: Vec::new(),
+                length: None,
             })
         }
     }
