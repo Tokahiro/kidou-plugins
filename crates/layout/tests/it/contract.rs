@@ -46,6 +46,8 @@ const BROUGHT: &[(&str, &[&str])] = &[
     ("3.6.0", &[]),
     // No new name: `LayoutTheme` got `moving-frame`.
     ("3.7.0", &[]),
+    // No new name: `LayoutTile` and `Cover` got `covers`.
+    ("3.8.0", &[]),
 ];
 
 /// The text of each file in the crate's `contract` folder: Home serves every one of them to a

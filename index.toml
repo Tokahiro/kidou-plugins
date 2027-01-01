@@ -4,12 +4,12 @@
 id = "moonlight"
 name = "Mondlicht"
 category = "layout"
-api = "3.2.0"
-version = "1.1.5"
+api = "3.8.0"
+version = "1.1.6"
 about = { en = "Home layout: the selected game's large cover in the middle of a still carousel", de = "Startseite: das Cover des gewählten Spiels groß in der Mitte eines ruhigen Karussells" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.5.kidouplug"
-sha256 = "47bed91dd03e9fb14a53b109dbf5c8451780f1f47ba8b3b1731c1931c6bbaee6"
-signature = "0475c72dd25694454743a5af82f5f03c4a491893006c0657cc0760cfbbc403f9bbd1f2fbff0c8f507741dc4e328d04bd8f866fe058d69c1e8270f2307d44870d"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.6.kidouplug"
+sha256 = "7cdeda04e349a8bc766286f856c64fa8155e7f2cd09baa1b2b9e34907efd0eca"
+signature = "92a16fb0e7116da5728d77ba46b60723951c4a064d22d6007be86b271a8d49fa9b8590fb9cc0c59c2e72beff8d6a27c777bb9c0a501accde5b1a4c88512ef702"
 
 [[plugin]]
 id = "dreamscape"
@@ -26,12 +26,12 @@ signature = "19596175e5b0ecc881a32a2a18f76b64b0dc91585e6bf6aec139ea9964bf78be873
 id = "procession"
 name = "Prozession"
 category = "layout"
-api = "3.6.0"
-version = "1.2.2"
-about = { en = "Home layout: the selected game's cover large on a lit stage, with store tabs", de = "Startseite: das Cover des gewählten Spiels groß auf einer beleuchteten Bühne, mit Tabs für die Stores" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.2.2.kidouplug"
-sha256 = "dea01ce525ab667a58b67c5257ac8171ba47faa32e081b48caebe713b77d0cdd"
-signature = "2ca00e50b291adac3738825550dfb3b9368557cb88362c19806a12d7e883e5de8a27b282a4036ffce397b903e56b97f15864c1cdef4aed422852ebea30e9a301"
+api = "3.8.0"
+version = "1.3.0"
+about = { en = "Home layout: the selected game's cover large on a stage, with store tabs", de = "Startseite: das Cover des gewählten Spiels groß auf einer Bühne, mit Tabs für die Stores" }
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.3.0.kidouplug"
+sha256 = "7e818deeda0296efd048add2ab0ad30767aa56000013ce4491f08be6150b61b2"
+signature = "f1ce87ef90c655ca9ddede8b62af07592104e52cb2ecc22bbdcb052d009f15326c2680863599d2c0395dc61241a43cde3d8059914c76221c025ba5557ae9230d"
 
 [[plugin]]
 id = "shadowplay"
@@ -60,11 +60,11 @@ id = "regal"
 name = "Regal"
 category = "layout"
 about = { en = "Home layout: the games as boxes on a glass shelf, the selected one turned to the front", de = "Startseite: deine Spiele als Hüllen auf einem Glasregal, die gewählte dreht sich nach vorn" }
-version = "1.0.4"
-api = "3.3.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.4.kidouplug"
-sha256 = "580371d997cc5bc7252a1a0becb583aea1bf2c5a34c8889dd8dcfe6c3a665dfe"
-signature = "74f6d64e293803f3743bb978b1dc39cb3dfd6c0924d505511a9b4c0ca88547cc5c6739f72b8787b50b9c1d8a073e964bd2cc2da17ea089ea62b159872dfcaa0f"
+version = "1.0.5"
+api = "3.8.0"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.5.kidouplug"
+sha256 = "6f86bef74465fdd328e4b96cc9bbea7373e4cd3c7d6717642a9f49c385520761"
+signature = "5cf7baa5f4d4e64743b46f48733fe384a012a38b1177a7e0dd0deb32811d3da033817549f5897143fbb5a8d42539bcaa619f2ee5e4b9f619117ca02d3717780b"
 
 [[plugin]]
 id = "pcgamingwiki"
