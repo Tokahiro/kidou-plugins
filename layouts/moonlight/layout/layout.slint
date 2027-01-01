@@ -296,8 +296,10 @@ export component Layout {
         }
     }
 
-    // The focused game's name in a pill, 24 under the centre cover, at most 480 wide.
-    if root.hero.shown: Glass {
+    // The focused game's name in a pill, 24 under the centre cover, at most 480 wide. Its foot
+    // stays 8 over Home's hints, 26 above the canvas's bottom and 32 tall, which large text raises
+    // on a television.
+    if root.hero.shown: pill := Glass {
         property <length> pad: 22 * root.u;
 
         theme: root.theme;
@@ -306,7 +308,8 @@ export component Layout {
         x: (root.width - self.width) / 2;
         y: root.centre-bottom + 24 * root.u;
         width: min(480 * root.u, name.preferred-width + 2 * self.pad);
-        height: 56 * root.t;
+        height: min(56 * root.t,
+            root.height - self.y - root.theme.safe-lift - (26 + 8) * root.u - 32 * root.t);
         border-radius: self.height / 2;
 
         name := Text {
