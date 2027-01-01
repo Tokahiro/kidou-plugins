@@ -47,40 +47,65 @@ It gives these back:
 | --- | --- |
 | `actions-x`, `actions-y` | Where Kidō draws the selected game's actions |
 | `focused-place` | Where the focused game stands, for the launch animation |
+| `hero-words` | Where the words about the selected game lie, for the dark that Kidō draws behind them over pale art |
 | `activated(int)`, `tab-tapped(int)` | A tap on a game or on a tab |
 
 Ready parts come with the contract, among them `Cover`, `RowCover`, `HeroTitle`, `Kicker`, `Facts`, `EmptyCard`, `Shoulder`, `Glass` and `Ring`.
-`Kicker` and `Shoulder` came with contract 3.1.0: a layout that uses them says `api = "3.1.0"`.
+Every layout says `api = "3.9.0"` in its manifest, as contract 3.9.0 broke the layouts of all versions before it.
+What each version brought:
+
+`Kicker` and `Shoulder` came with contract 3.1.0.
 With contract 3.2.0, `Glass` got its properties `shadow` and `front`, and in the theme the `glass-block-*` colours took the place of `glass-tint`, `glass-rim` and `glass-highlight`.
-A layout that uses one of the new ones says `api = "3.2.0"`.
 Contract 3.3.0 adds the `glass-rim-*` colours and `glass-blur` to the theme, for the player's setting Transparenz, and the property `sharp` to `Glass`.
 `Glass` already follows the setting.
 Set `sharp: false` where it lies on a ground of your own, so that it blurs nothing there.
-A layout that uses `sharp` or draws glass of its own with the new colours says `api = "3.3.0"`.
 Contract 3.4.0 adds `accent-end` and `focus-halo` to the theme: the last colour of the accent's gradient and the outer band of the focus ring, which a look may set apart from `accent-label`.
 `Ring` already uses both.
-A layout that draws a ring or a gradient of its own with them says `api = "3.4.0"`.
 Contract 3.5.0 adds `glows` to the theme, false once the player turned the setting Leuchten off.
 It says nothing about the look: one with no soft glow of its own has `glow-alpha-soft` 0 and `glows` still true.
 `Ring` already follows it, and `glow-alpha-soft` is 0 while it is false.
-A layout that draws another glow of its own asks `glows` first and says `api = "3.5.0"`.
+A layout that draws another glow of its own asks `glows` first.
 Contract 3.6.0 adds `left-trigger` and `right-trigger` to the theme: what the controller in use calls the buttons that step the tabs, LT and RT or L2 and R2.
 A `Shoulder` whose `letters` you leave out shows the left one where it is `leading`, and the right one otherwise.
-A layout that leaves `letters` out or writes the names itself says `api = "3.6.0"`.
 Contract 3.7.0 adds `moving-frame` to the theme: whether the colours of the focus frame turn for 20 seconds after each selection.
 It's false while the player turned that off or reduced motion, and while Home isn't in front.
 The preview in Settings gets it as Home would.
 `Ring` already follows it: the turns start as `shown` becomes true, so give each tile a `Ring` of its own.
 Bind `shown` to the focus Home gives alone.
 A layout can't draw such a frame itself, as its animations end within 3 seconds.
-A layout that reads `moving-frame` says `api = "3.7.0"`.
 Contract 3.8.0 ends the row with a tile of Kidō's, „Alle Spiele“, which opens the Library.
 Its `covers` hold the covers of up to four games, and `missing` is true.
 A tap on it calls `activated` with its index, as on a game.
 While it's focused, `hero.shown` is false.
 Give the tile's `covers` to `Cover`, and the four stand over its name; `RowCover` does so already.
-A layout built for an earlier 3.x shows it as a game without art, by its name.
-A layout that reads `covers` says `api = "3.8.0"`.
+Contract 3.9.0 needs `hero-words` of every layout and moves the names on the covers.
+
+`hero-words` says where the words about the selected game lie.
+Kidō's scrim is darkest at the left, and lighter with `frame = "lanes"`.
+Where a line reaches past that over pale art, Kidō draws a soft dark ellipse behind the words, under the layout.
+
+```slint
+out property <LayoutWords> hero-words: {
+    x: words.x,
+    kicker: { reach: kicker.reach, top: words.y + kicker.y },
+    title: { reach: title.reach, top: words.y + title.y + title.first-letters },
+    facts: { reach: facts.reach, top: words.y + facts.y },
+    foot: words.y + words.height,
+};
+```
+
+`x` is the left of the words, and `foot` the foot of the last line.
+Each line says how far it reaches from `x`, 0 while it doesn't show, and how far down the layout its first letters start.
+`Kicker`, `HeroTitle` and `Facts` tell their `reach`.
+`first-letters` of `HeroTitle` is how far below the part's own top its letters start.
+`tagline` is the line between the title and the facts.
+A layout with no words on the art declares `hero-words` and leaves it unset.
+
+`Cover` writes the game's name at the bottom left now, at `title-size`, over art and on the fallback alike, and the art goes dark behind it as far as it's pale.
+`fallback-size` is gone, and `foot-shades` takes the place of `title-length` in `LayoutTile` and `Cover`.
+Give `Cover` the tile's `foot-shades`; `RowCover` does so already.
+A cover of your own reads it so: it holds 25 shares of black, from 0 to 1, one for each 25th of the cover's height from the top, and a name that starts there needs the art that dark from there to the foot.
+It's empty where the art shows the name or there is no art.
 
 ## Contract Versions
 

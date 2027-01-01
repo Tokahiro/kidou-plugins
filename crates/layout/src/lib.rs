@@ -22,7 +22,7 @@ pub use check::{ANIMATION_MAX_MS, PIXELS_MAX, check};
 pub use compile::{Refused, compile, load};
 pub use draw::{MEMORY_MAX, TIME_MAX, TOTAL_TIME_MAX, checked, draw};
 pub use embed::{
-    CardSize, Embedded, EmptyWords, Fact, Given, Hero, Place, Placed, Theme, Tile, TitleLength,
+    CardSize, Embedded, EmptyWords, Fact, Given, Hero, Line, Place, Placed, Theme, Tile, Words,
     Zone,
 };
 pub use files::{Files, IMAGE_SIDE_MAX, MAX_FILE, MAX_FILES, MAX_TOTAL, draw_svg};
@@ -49,7 +49,7 @@ pub const CONTRACT: (&str, &str) = (
 /// The version of the contract [`CONTRACT`] and [`PARTS`] hold: the latest a layout's `api` may
 /// name. A name they export more is a new minor version; from Kidō's first release on, a change
 /// that breaks a layout is a new major version (`docs/layouts.md`, "Contract Versions").
-pub const VERSION: &str = "3.8.0";
+pub const VERSION: &str = "3.9.0";
 
 /// Kidō's parts a layout may import beside [`CONTRACT`], by their name, as (name, text): Home
 /// serves them from memory too.

@@ -6,7 +6,7 @@
 
 import {
     LayoutCardSize, LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone,
-    LayoutPlace,
+    LayoutPlace, LayoutWords,
 } from "kidou-layout-3.slint";
 import {
     EmptyCard, Facts, HeroTitle, Kicker, Ring, RingStyle, RowCover, Shoulder,
@@ -120,6 +120,18 @@ export component Layout {
         height: Sizes.height(root.theme.cards) * root.u,
         radius: root.theme.radius-cover,
     };
+    out property <LayoutWords> hero-words: {
+        x: words.x,
+        kicker: { reach: kicker.reach, top: words.y },
+        title: { reach: title.reach, top: words.y + title.y + title.first-letters },
+        tagline: {
+            reach: root.hero.tagline == "" ? 0px
+                : min(words.width, tagline-line.preferred-width),
+            top: words.y + facts.y,
+        },
+        facts: { reach: row.reach, top: words.y + words.height - row.height },
+        foot: words.y + words.height,
+    };
     callback activated(int);
     callback tab-tapped(int);
 
@@ -189,6 +201,14 @@ export component Layout {
         }
     }
 
+    // Read only for its size.
+    tagline-line := Text {
+        visible: false;
+        text: root.hero.tagline;
+        font-size: 23 * root.t;
+        accessible-role: none;
+    }
+
     // The game's words under the tabs, Home's capsules after them.
     words := VerticalLayout {
         visible: root.hero.shown;
@@ -205,7 +225,7 @@ export component Layout {
         }
 
         // Its room ends 24 over the row.
-        HeroTitle {
+        title := HeroTitle {
             theme: root.theme;
             text: root.hero.title;
             logo: root.hero.logo;
@@ -219,7 +239,7 @@ export component Layout {
 
             if root.hero.tagline != "": Text {
                 text: root.hero.tagline;
-                font-size: 23 * root.t;
+                font-size: tagline-line.font-size;
                 color: root.theme.text-secondary;
                 overflow: elide;
             }

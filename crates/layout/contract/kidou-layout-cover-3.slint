@@ -1,7 +1,7 @@
 // The game's cover of Kidō's parts, which kidou-layout-parts-3.slint exports: a layout imports it
 // from there.
 
-import { LayoutTheme, LayoutTitleLength } from "kidou-layout-3.slint";
+import { LayoutTheme } from "kidou-layout-3.slint";
 
 // A name over several lines: where its longest word is wider than a line, or its lines are taller
 // than `room`, all of it is written smaller, so far that both fit, but not under `least`.
@@ -10,8 +10,6 @@ component WholeWords inherits Text {
     in property <length> size;
     in property <length> least;
     in property <length> room;
-    // The space between its letters, as a share of its size.
-    in property <float> tracking;
 
     // The size at which its longest word fits on a line; a pixel spares the rounding.
     property <length> word-size: root.size
@@ -20,13 +18,14 @@ component WholeWords inherits Text {
     // height falls with the square of the size.
     property <length> lines-size: root.word-size
         * sqrt(min(1, max(0, root.room / max(1px, lines.preferred-height))));
-    // The share of its lines' height at that size that the room holds, up to all of it; measured
-    // only where they did not fit before.
-    property <float> held: lines.preferred-height <= root.room
-        ? 1 : min(1, max(0, root.room / max(1px, fewer.preferred-height)));
+    // The share of its lines' height at that size that the room holds, up to all of it. Each line's
+    // height is rounded up, so where that is less than all, it spares a pixel for each line: at most
+    // height / size, as a line is taller than its size.
+    property <float> held: fewer.preferred-height <= root.room + 1px / 2 ? 1
+        : max(0, (root.room - 1px * (fewer.preferred-height / max(1px, root.lines-size)))
+            / fewer.preferred-height);
 
     font-size: max(min(root.size, root.least), root.lines-size * root.held);
-    letter-spacing: self.font-size * root.tracking;
     wrap: word-wrap;
     accessible-role: none;
 
@@ -44,7 +43,6 @@ component WholeWords inherits Text {
             text: root.text;
             font-size: root.size;
             font-weight: root.font-weight;
-            letter-spacing: self.font-size * root.tracking;
             wrap: word-wrap;
             accessible-role: none;
         }
@@ -54,7 +52,6 @@ component WholeWords inherits Text {
             text: root.text;
             font-size: root.word-size;
             font-weight: root.font-weight;
-            letter-spacing: self.font-size * root.tracking;
             line-height-factor: root.line-height-factor;
             wrap: word-wrap;
             accessible-role: none;
@@ -65,7 +62,6 @@ component WholeWords inherits Text {
             text: root.text;
             font-size: root.lines-size;
             font-weight: root.font-weight;
-            letter-spacing: self.font-size * root.tracking;
             line-height-factor: root.line-height-factor;
             wrap: word-wrap;
             accessible-role: none;
@@ -73,27 +69,63 @@ component WholeWords inherits Text {
     }
 }
 
-// A game's portrait cover: its art, whose corners come painted, with the title set over art that
-// does not show it; for a game without art, the calm fallback with its title at the bottom left,
-// or for a program, the cover Kidō makes of its icon and colour; with `covers`, the row's „Alle
-// Spiele“, those two by two over its title; the title is written smaller where its size would break
-// a word or leave the cover. The ok dot in a disc at the top
-// left marks a game that runs, and `badge`, where it is set, the store at the bottom right. A
-// resting cover carries a still gloss. Its shadow, ring and lift are the layout's.
+// How far the art goes dark at its foot, up to a name that ends `words` over the foot: even behind
+// the name, and out over `reach` above it, in pieces of two stops, as the software renderer leaves
+// a seam at a stop between the ends. The pieces meet on whole pixels, so that no line shows between
+// them.
+component FootShade inherits Rectangle {
+    in property <float> dark;
+    in property <length> words;
+    // The art's painted corners.
+    in property <length> radius;
+    in property <length> unit;
+
+    property <length> reach: min(root.height - root.words, 105 * root.unit);
+    // The share of `dark` at each piece's ends.
+    property <[float]> ease: [0, 0.16, 0.5, 0.84, 1];
+
+    pure function edge(piece: int) -> length {
+        round((root.height - root.words - root.reach * (4 - piece) / 4) / 1phx) * 1phx
+    }
+
+    for piece in 4: Rectangle {
+        y: root.edge(piece);
+        height: root.edge(piece + 1) - self.y;
+        background: @linear-gradient(180deg,
+            #000000.with-alpha(root.dark * root.ease[piece]) 0%,
+            #000000.with-alpha(root.dark * root.ease[piece + 1]) 100%);
+    }
+
+    Rectangle {
+        y: root.edge(4);
+        height: parent.height - self.y;
+        border-bottom-left-radius: root.radius;
+        border-bottom-right-radius: root.radius;
+        background: #000000.with-alpha(root.dark);
+    }
+}
+
+// A game's portrait cover: its art, whose corners come painted, with its title at the bottom left
+// unless the art shows it, where the art goes dark as far as it is pale behind the title; for a game
+// without art, the calm fallback with its title in the same place, or for a program, the cover Kidō
+// makes of its icon and colour; with `covers`, the row's „Alle Spiele“, those two by two over its
+// title; the title is written smaller where its size would break a word or leave the cover. The ok
+// dot in a disc at the top left marks a game that runs, and `badge`, where it is set, the store at
+// the bottom right. A resting cover carries a still gloss. Its shadow, ring and lift are the
+// layout's.
 export component Cover inherits Rectangle {
     in property <LayoutTheme> theme;
     in property <image> art;
     in property <bool> missing;
     in property <bool> shows-title: true;
-    in property <LayoutTitleLength> title-length;
+    // How far the art goes dark behind the title (`LayoutTile`).
+    in property <[float]> foot-shades;
     in property <image> icon;
     in property <color> tint;
     // A tile's covers, for „Alle Spiele“.
     in property <[image]> covers;
     in property <string> title;
-    // The size of a short title set over art, and of the fallback's title.
-    in property <length> title-size: 26 * root.theme.unit;
-    in property <length> fallback-size: 23 * root.theme.unit * root.theme.text-scale;
+    in property <length> title-size: 23 * root.theme.unit * root.theme.text-scale;
     in property <string> badge;
     in property <bool> running;
     in property <bool> gloss;
@@ -116,25 +148,6 @@ export component Cover inherits Rectangle {
         height: 100%;
         source: root.art;
         image-fit: fill;
-        accessible-role: none;
-    }
-
-    // `title-size` for a short title, 5 and 9 less for longer ones, never under 14.
-    if !root.missing && !root.shows-title: WholeWords {
-        x: 16 * root.u;
-        width: parent.width - 32 * root.u;
-        text: root.title.to-uppercase();
-        size: max(14 * root.u, root.title-size
-            - (root.title-length == LayoutTitleLength.long ? 9
-                : root.title-length == LayoutTitleLength.medium ? 5 : 0) * root.u);
-        least: 14 * root.u;
-        room: parent.height - 32 * root.u;
-        font-weight: 700;
-        tracking: 0.08;
-        line-height-factor: 1.05;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        color: root.theme.text;
         accessible-role: none;
     }
 
@@ -197,8 +210,27 @@ export component Cover inherits Rectangle {
         background: root.theme.missing-art;
     }
 
-    // The world symbol makes room for a title that would reach it, and goes where there is none.
-    if root.fallback: Rectangle {
+    // A highlight at the upper left, which fades out before its own edges, and a diagonal sheen.
+    if root.gloss && !root.missing: Rectangle {
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width * 0.7;
+            height: parent.height * 0.5;
+            background: @radial-gradient(circle, #ffffff1f 0%, #ffffff00 50%);
+        }
+
+        Rectangle {
+            border-radius: root.radius;
+            background: @linear-gradient(125deg, #ffffff00 38%, #ffffff2b 48%, #ffffff00 58%);
+        }
+    }
+
+    // The title over art or the fallback, whose world symbol makes room for a title that would reach
+    // it, and goes where there is none.
+    if root.fallback || (!root.missing && !root.shows-title): Rectangle {
+        property <float> dark: root.missing ? 0
+            : root.foot-shades[Math.floor(name.y / self.height * root.foot-shades.length)];
         property <length> head: root.running ? 44 * root.u : 0px;
         // „Alle Spiele“: its covers two by two, each of the shape of this one, 8 apart, in the
         // middle of the room over the name and 12 from the edges at least.
@@ -212,7 +244,7 @@ export component Cover inherits Rectangle {
         property <length> left: self.width / 2 - self.wide - self.gap / 2;
         property <length> top: self.pad + self.room / 2 - self.tall - self.gap / 2;
 
-        if root.covers.length == 0 && root.theme.world-symbol.width > 0: Image {
+        if root.fallback && root.covers.length == 0 && root.theme.world-symbol.width > 0: Image {
             property <length> rest: parent.height * 0.38 - self.height / 2;
 
             x: (parent.width - self.width) / 2;
@@ -223,6 +255,15 @@ export component Cover inherits Rectangle {
             source: root.theme.world-symbol;
             colorize: root.theme.muted;
             accessible-role: none;
+        }
+
+        if self.dark > 0: FootShade {
+            dark: parent.dark;
+            words: name.height + name.foot + 4 * root.u;
+            // 18 px of the art's own, which the cover may stretch: by the lesser way, so that no pale
+            // corner stays under the shade.
+            radius: 18 * min(root.width / root.art.width, root.height / root.art.height);
+            unit: root.u;
         }
 
         name := WholeWords {
@@ -240,10 +281,10 @@ export component Cover inherits Rectangle {
             width: parent.width - 36 * root.u;
             height: self.preferred-height;
             text: root.title;
-            size: root.fallback-size;
+            size: root.title-size;
             least: 15 * root.u;
             room: parent.height - self.foot - parent.head - 10 * root.u;
-            font-weight: 500;
+            font-weight: root.missing ? 500 : 600;
             line-height-factor: 1.15;
             color: root.theme.text;
             accessible-role: none;
@@ -264,22 +305,6 @@ export component Cover inherits Rectangle {
                 image-fit: fill;
                 accessible-role: none;
             }
-        }
-    }
-
-    // A highlight at the upper left, which fades out before its own edges, and a diagonal sheen.
-    if root.gloss && !root.missing: Rectangle {
-        Rectangle {
-            x: 0px;
-            y: 0px;
-            width: parent.width * 0.7;
-            height: parent.height * 0.5;
-            background: @radial-gradient(circle, #ffffff1f 0%, #ffffff00 50%);
-        }
-
-        Rectangle {
-            border-radius: root.radius;
-            background: @linear-gradient(125deg, #ffffff00 38%, #ffffff2b 48%, #ffffff00 58%);
         }
     }
 

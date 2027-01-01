@@ -7,7 +7,7 @@
 
 import {
     LayoutCardSize, LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone,
-    LayoutPlace,
+    LayoutPlace, LayoutWords,
 } from "kidou-layout-3.slint";
 import {
     EmptyCard, Facts, HeroTitle, Kicker, RowCover,
@@ -71,6 +71,13 @@ export component Layout {
         height: Sizes.height(root.theme.cards) * root.u,
         radius: root.theme.radius-cover,
     };
+    out property <LayoutWords> hero-words: {
+        x: words.x,
+        kicker: { reach: kicker.reach, top: words.y },
+        title: { reach: title.reach, top: words.y + title.y + title.first-letters },
+        facts: { reach: facts.reach, top: words.y + facts.y },
+        foot: words.y + facts.y + facts.height,
+    };
     callback activated(int);
     callback tab-tapped(int);
 
@@ -112,7 +119,7 @@ export component Layout {
 
     // „Zuletzt gespielt“ over the covers, its foot clear of a focused cover's lift and ring, and
     // its start clear of the lanes' arc at the left, which leans in at its height.
-    if !root.empty: Text {
+    if !root.empty: row-label := Text {
         x: max(Sizes.inset * root.u, root.theme.content-left - root.theme.canvas-margin
             - (Sizes.lean(root.theme, root.height / root.u, self.y / root.u) - Sizes.label-clear) * root.u);
         y: root.row-top - Sizes.label-gap * root.u - self.height;
@@ -120,7 +127,7 @@ export component Layout {
         font-size: 18 * root.t;
         font-weight: 600;
         letter-spacing: self.font-size * 0.16;
-        color: root.theme.muted;
+        color: root.theme.text-secondary;
     }
 
     if !root.empty: Rectangle {
@@ -170,7 +177,7 @@ export component Layout {
             text: root.hero.kicker;
         }
 
-        HeroTitle {
+        title := HeroTitle {
             theme: root.theme;
             text: root.hero.title;
             logo: root.hero.logo;

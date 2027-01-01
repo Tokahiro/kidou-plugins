@@ -71,7 +71,7 @@ const WRAPPER: (&str, &str) = (
     "@root.slint",
     r#"
 import {
-    LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone, LayoutPlace,
+    LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone, LayoutPlace, LayoutWords,
 } from "kidou-layout-3.slint";
 import { Layout } from "layout.slint";
 export component Root inherits Window {
@@ -89,6 +89,7 @@ export component Root inherits Window {
     out property <length> actions-x <=> layout.actions-x;
     out property <length> actions-y <=> layout.actions-y;
     out property <LayoutPlace> focused-place <=> layout.focused-place;
+    out property <LayoutWords> hero-words <=> layout.hero-words;
     callback activated(int);
     callback tab-tapped(int);
     layout := Layout {
