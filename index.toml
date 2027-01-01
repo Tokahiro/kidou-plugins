@@ -5,11 +5,11 @@ id = "moonlight"
 name = "Mondlicht"
 category = "layout"
 api = "3.8.0"
-version = "1.1.6"
+version = "1.1.7"
 about = { en = "Home layout: the selected game's large cover in the middle of a still carousel", de = "Startseite: das Cover des gewählten Spiels groß in der Mitte eines ruhigen Karussells" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.6.kidouplug"
-sha256 = "7cdeda04e349a8bc766286f856c64fa8155e7f2cd09baa1b2b9e34907efd0eca"
-signature = "92a16fb0e7116da5728d77ba46b60723951c4a064d22d6007be86b271a8d49fa9b8590fb9cc0c59c2e72beff8d6a27c777bb9c0a501accde5b1a4c88512ef702"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.7.kidouplug"
+sha256 = "f625b672a29444fe0f840127450b807020836d773cd04814d54ebd5df8262f07"
+signature = "161a54ba5ab0909804d2e2126999ef20ca35465cd95582ee1d4b79bc48e2810bd47ef55821668cf68acc1773939ca7e75f385e472ec9ec275c9a853983b25c01"
 
 [[plugin]]
 id = "dreamscape"
