@@ -71,6 +71,12 @@ const CASES: &[Case] = &[
         expected: "Timer",
     },
     Case {
+        name: "a timer under an `if`",
+        body: "if root.focused == 0: Rectangle { Timer { interval: 16ms; triggered => {} } }",
+        extra: &[],
+        expected: "Timer",
+    },
+    Case {
         name: "an endless animation",
         body: "property <float> v: root.focused; animate v { duration: 1s; iteration-count: -1; } Rectangle { opacity: v; }",
         extra: &[],
@@ -302,7 +308,7 @@ fn the_check_refuses_what_keeps_home_awake_or_takes_its_focus_keys_or_files() {
     }
 }
 
-/// A ring's glow repeats its strips, and its line turns for longer than a layout may animate.
+/// A ring's glow repeats its strips, and a timer steps its line.
 #[test]
 fn the_parts_home_serves_pass_where_a_layouts_own_would_not() {
     let check = |ring: &str| {
