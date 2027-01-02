@@ -8,7 +8,7 @@
 
 import {
     LayoutCardSize, LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone,
-    LayoutPlace,
+    LayoutPlace, LayoutWords,
 } from "kidou-layout-3.slint";
 import {
     Cover, CoverShadow, EmptyCard, Glass, HeroTitle, Kicker, Ring, RingStyle,
@@ -227,15 +227,15 @@ component ShelfBox {
         theme: root.theme;
         art: root.art;
         missing: root.tile.missing;
-        // A front too narrow for the title set over its art shows the art alone.
+        // A front too narrow for a title shows its art alone.
         shows-title: root.tile.shows-title || root.front < 200;
-        title-length: root.tile.title-length;
+        foot-shades: root.tile.foot-shades;
         icon: root.tile.icon;
         tint: root.tile.tint;
         covers: root.tile.covers;
         title: root.tile.title;
-        // The fallback's title shrinks with a narrow front, down to the 14 px floor.
-        fallback-size: max(14 * root.u,
+        // The title shrinks with a narrow front, down to the 14 px floor.
+        title-size: max(14 * root.u,
             23 * root.u * root.theme.text-scale * min(1, root.front / 260));
         badge: root.selected ? root.tile.badge : "";
         running: root.tile.running;
@@ -272,6 +272,13 @@ export component Layout {
         width: Shelf.focus-width() * root.k,
         height: Shelf.case-height() * root.k,
         radius: Shelf.radius * root.k,
+    };
+    out property <LayoutWords> hero-words: {
+        x: words.x,
+        kicker: { reach: kicker.reach, top: words.y },
+        title: { reach: title.reach, top: words.y + title.y + title.first-letters },
+        facts: { reach: min(words.width, facts.preferred-width), top: words.y + facts.y },
+        foot: words.y + words.height,
     };
     callback activated(int);
     callback tab-tapped(int);

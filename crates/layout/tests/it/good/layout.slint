@@ -2,7 +2,7 @@
 // focused cover lifted in the middle, its logo, title and facts under it, the tabs over it, a
 // mark from the package's own folder, and a card while the library is empty.
 import {
-    LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone, LayoutPlace,
+    LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone, LayoutPlace, LayoutWords,
 } from "kidou-layout-3.slint";
 
 component Cover {
@@ -62,6 +62,7 @@ export component Layout {
         height: 360 * root.theme.unit,
         radius: root.theme.radius-cover,
     };
+    out property <LayoutWords> hero-words;
     callback activated(int);
     callback tab-tapped(int);
 

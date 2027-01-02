@@ -8,6 +8,8 @@ export component Kicker inherits HorizontalLayout {
     in property <LayoutTheme> theme;
     in property <string> text;
     in property <length> size: 18 * root.theme.unit * root.theme.text-scale;
+    // How far it reaches, for `LayoutWords`.
+    out property <length> reach: min(root.width, root.preferred-width);
 
     spacing: 14 * root.theme.unit;
     alignment: start;
@@ -47,6 +49,10 @@ export component Facts {
         + (root.facts.length - 1) * root.spacing + 1px;
     property <length> fitted: max(min(root.size, 23 * root.theme.unit),
         root.size * min(1, (root.width - root.beside) / max(1px, words.preferred-width)));
+
+    // How far they reach, for `LayoutWords`.
+    out property <length> reach: root.facts.length == 0 ? 0px
+        : min(root.width, root.preferred-width);
 
     preferred-width: words.preferred-width + root.beside;
     min-height: row.preferred-height;
@@ -111,6 +117,12 @@ export component HeroTitle {
     in property <length> room;
     in property <length> size: 96 * root.theme.unit;
     in property <image> logo;
+
+    // How far its words reach at the most, and where the letters of its first line start, for
+    // `LayoutWords`: a line is as high as Inter's 1.21 of its size, by its factor, with its capitals,
+    // .73 of the size, in the middle. Its words reach nowhere where the logo shows.
+    out property <length> reach: root.shows-logo ? 0px : min(root.width, title.preferred-width);
+    out property <length> first-letters: root.step * (title.line-height-factor * 1.21 - 0.73) / 2;
 
     property <bool> shows-logo: root.logo.width > 1;
     property <length> logo-height: max(200 * root.theme.unit / 3,

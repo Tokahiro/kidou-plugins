@@ -6,7 +6,7 @@
 
 import {
     LayoutCardSize, LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone,
-    LayoutPlace,
+    LayoutPlace, LayoutWords,
 } from "kidou-layout-3.slint";
 import {
     Cover, CoverShadow, EmptyCard, Glass, GlassKind, HeroTitle, Kicker, Ring, RingStyle,
@@ -143,11 +143,13 @@ component MoonCover {
         art: root.selected && root.stage.width > 1 ? root.stage : root.tile.art;
         missing: root.tile.missing;
         shows-title: root.tile.shows-title;
-        title-length: root.tile.title-length;
+        foot-shades: root.tile.foot-shades;
         icon: root.tile.icon;
         tint: root.tile.tint;
         covers: root.tile.covers;
         title: root.tile.title;
+        // As the Library's cover 261 wide sets it, and larger on a larger cover.
+        title-size: 23 * max(1, root.wide / 261) * root.u * root.theme.text-scale;
         badge: root.selected ? root.tile.badge : "";
         running: root.tile.running;
         gloss: !root.focused;
@@ -178,6 +180,13 @@ export component Layout {
         width: Sizes.width * root.scale * root.u,
         height: Sizes.height * root.scale * root.u,
         radius: root.theme.radius-cover,
+    };
+    out property <LayoutWords> hero-words: {
+        x: words.x,
+        kicker: { reach: kicker.reach, top: words.y },
+        title: { reach: title.reach, top: words.y + title.y + title.first-letters },
+        facts: { reach: min(words.width, facts.preferred-width), top: words.y + facts.y },
+        foot: words.y + words.height,
     };
     callback activated(int);
     callback tab-tapped(int);
@@ -260,7 +269,7 @@ export component Layout {
         }
 
         // Its room ends 24 over the first neighbour on the left, whose foot the arc lifts 40.
-        HeroTitle {
+        title := HeroTitle {
             theme: root.theme;
             text: root.hero.title;
             logo: root.hero.logo;

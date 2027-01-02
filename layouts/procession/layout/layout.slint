@@ -5,7 +5,8 @@
 // never travels across the screen. It has no actions of its own: A plays and X opens the game.
 
 import {
-    LayoutCardSize, LayoutEmptyWords, LayoutHero, LayoutPlace, LayoutTheme, LayoutTile, LayoutZone,
+    LayoutCardSize, LayoutEmptyWords, LayoutHero, LayoutPlace, LayoutTheme, LayoutTile,
+    LayoutWords, LayoutZone,
 } from "kidou-layout-3.slint";
 import {
     Cover, CoverShadow, EmptyCard, Facts, HeroTitle, Kicker, Ring, RingStyle, Shoulder,
@@ -120,14 +121,13 @@ component ProcessionCover {
         art: root.selected && root.stage.width > 1 ? root.stage : root.tile.art;
         missing: root.tile.missing;
         shows-title: root.tile.shows-title;
-        title-length: root.tile.title-length;
+        foot-shades: root.tile.foot-shades;
         icon: root.tile.icon;
         tint: root.tile.tint;
         covers: root.tile.covers;
         title: root.tile.title;
-        // As the Library's cover 261 wide sets them, grown with the cover.
-        title-size: 26 * root.u * root.wide / 261;
-        fallback-size: max(16, 23 * root.wide / 261) * root.u * root.theme.text-scale;
+        // As the Library's cover 261 wide sets it, grown with the cover.
+        title-size: max(16, 23 * root.wide / 261) * root.u * root.theme.text-scale;
         badge: root.tile.badge;
         running: root.tile.running;
         gloss: !root.focused;
@@ -188,6 +188,13 @@ export component Layout {
         height: Sizes.height * root.scale * root.u,
         radius: root.theme.radius-cover,
     };
+    out property <LayoutWords> hero-words: {
+        x: words.x,
+        kicker: { reach: kicker.reach, top: words.y },
+        title: { reach: title.reach, top: words.y + title.y + title.first-letters },
+        facts: { reach: facts.reach, top: words.y + facts.y },
+        foot: up-next.y + up-next.height,
+    };
     callback activated(int);
     callback tab-tapped(int);
 
@@ -201,21 +208,6 @@ export component Layout {
     property <length> floor: Sizes.foot(root.scale) * root.u;
     property <length> line-x: Sizes.line-x(root.margin / root.u, root.scale) * root.u;
     property <length> line-top: root.floor - Sizes.next-height * root.scale * root.u;
-
-    // A soft dark ellipse behind the words, as wide as their facts, so that they read over pale
-    // art: Home's dark scrim fades out where they lie. The tabs and the covers stand over it.
-    if root.hero.shown: Rectangle {
-        property <length> half: min(facts.preferred-width, words.width) / 2;
-        property <length> foot: up-next.y + up-next.height;
-        property <length> across: self.half + 330 * root.u;
-        property <length> down: (self.foot - words.y) / 2 + 146 * root.u;
-        property <length> centre-x: words.x + self.half;
-        property <length> centre-y: (words.y + self.foot) / 2;
-
-        background: @radial-gradient(ellipse self.across self.down
-            at self.centre-x self.centre-y,
-            #000000a6 0%, #0000009f 50%, #00000053 80%, #00000000 100%);
-    }
 
     // The store tabs at the top, between the pills of LT and RT.
     if root.tabs.length > 0: HorizontalLayout {
@@ -333,7 +325,7 @@ export component Layout {
             text: root.hero.kicker;
         }
 
-        HeroTitle {
+        title := HeroTitle {
             theme: root.theme;
             text: root.hero.title;
             logo: root.hero.logo;

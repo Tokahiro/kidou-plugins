@@ -20,7 +20,7 @@ fn layout(body: &str, extra: &[(&str, &[u8])]) -> Files {
     let contract = kidou_layout::CONTRACT.0;
     let text = format!(
         r#"import {{
-    LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone, LayoutPlace,
+    LayoutTile, LayoutHero, LayoutEmptyWords, LayoutTheme, LayoutZone, LayoutPlace, LayoutWords,
 }} from "{contract}";
 export component Layout {{
     in property <[LayoutTile]> tiles;
@@ -36,6 +36,7 @@ export component Layout {{
     out property <length> actions-x;
     out property <length> actions-y;
     out property <LayoutPlace> focused-place;
+    out property <LayoutWords> hero-words;
     callback activated(int);
     callback tab-tapped(int);
     {body}

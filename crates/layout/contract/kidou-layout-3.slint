@@ -15,6 +15,7 @@
 //         out property <length> actions-x;
 //         out property <length> actions-y;
 //         out property <LayoutPlace> focused-place;
+//         out property <LayoutWords> hero-words;
 //         callback activated(int);
 //         callback tab-tapped(int);
 //     }
@@ -40,15 +41,15 @@
 // capsules 8 units under its top.
 // `focused-place` is where the focused tile stands at rest, from the layout's top left: Home's
 // launch splash opens out of it as the game starts, and closes into it.
+// `hero-words` is where the hero's words lie on the art. Home's scrim darkens the art at the left;
+// where a line reaches past that, Home draws a soft dark ellipse behind the words, under the
+// layout, as dark as the art is pale. A layout without words on the art leaves it unset.
 // On a layout whose manifest names `frame = "lanes"` or `frame = "rail"`, Home draws its page
 // lanes or its rail over the layout: the layout keeps its content between `theme.content-left`
 // and `theme.content-right`.
 
 // Home's Kartengröße, the player's pick of how large covers are.
 export enum LayoutCardSize { normal, large, very-large }
-
-// How long a title is, for its size where it is set over art.
-export enum LayoutTitleLength { short, medium, long }
 
 // A game of Home's row.
 export struct LayoutTile {
@@ -66,7 +67,10 @@ export struct LayoutTile {
     missing: bool,
     // The art shows the game's name itself, so no title is set over it.
     shows-title: bool,
-    title-length: LayoutTitleLength,
+    // How far the art goes dark behind a title at its foot, as shares of black, so that the title
+    // reads over pale art: by where the title begins, one for each band of the art's height, from
+    // the top. None over art that shows the name.
+    foot-shades: [float],
     // A program's icon, for the cover Kidō makes where the program has no art; an image of no
     // width for a game, and until the icon arrived.
     icon: image,
@@ -221,6 +225,23 @@ export struct LayoutPlace {
     width: length,
     height: length,
     radius: length,
+}
+
+// A line of the hero's words on the art: how far it reaches from their left, 0 where it does not
+// show, and how far down the layout its first letters start.
+export struct LayoutLine {
+    reach: length,
+    top: length,
+}
+
+// Where the hero's words lie in the layout: their left, each line, and the foot of the last one.
+export struct LayoutWords {
+    x: length,
+    kicker: LayoutLine,
+    title: LayoutLine,
+    tagline: LayoutLine,
+    facts: LayoutLine,
+    foot: length,
 }
 
 // Where Home's focus is: the row of games, the focused game's actions, the tabs over the row, or

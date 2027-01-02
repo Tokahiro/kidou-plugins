@@ -1,7 +1,7 @@
 //! A compiled layout embedded in Home's window: Home's `ComponentContainer` makes it through
 //! [`Embedded::factory`], and Home gives it its row, stage, hero, empty card, tabs and theme
 //! through [`Embedded::give`], as the contract's root properties, and learns where the layout
-//! wants the hero's capsules.
+//! wants the hero's capsules and where it writes the hero's words.
 
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
@@ -23,21 +23,13 @@ pub struct Tile {
     pub running: bool,
     pub missing: bool,
     pub shows_title: bool,
-    pub title_length: TitleLength,
+    /// How far the art goes dark behind a title at its foot, as shares of black from the top.
+    pub foot_shades: ModelRc<f32>,
     /// A program's icon; an image of no width for a game.
     pub icon: Image,
     pub tint: Color,
     /// The library's first covers on „Alle Spiele“; none on a game.
     pub covers: Vec<Image>,
-}
-
-/// How long a title is, as the contract's `LayoutTitleLength`.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum TitleLength {
-    #[default]
-    Short,
-    Medium,
-    Long,
 }
 
 /// A fact of the focused game, as the contract's `LayoutFact`.
@@ -179,12 +171,34 @@ pub struct Place {
     pub radius: f32,
 }
 
-/// Where a layout wants Home's hero's capsules, and where its focused tile stands.
+/// A line of the hero's words: how far it reaches from their left, 0 where it does not show, and how
+/// far down the layout it starts, as the contract's `LayoutLine`; in logical pixels.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Line {
+    pub reach: f32,
+    pub top: f32,
+}
+
+/// Where a layout writes the hero's words, as the contract's `LayoutWords`; all 0 where it writes
+/// none on the art.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Words {
+    pub x: f32,
+    pub kicker: Line,
+    pub title: Line,
+    pub tagline: Line,
+    pub facts: Line,
+    pub foot: f32,
+}
+
+/// Where a layout wants Home's hero's capsules, where its focused tile stands, and where it writes
+/// the hero's words.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Placed {
     pub actions_x: f32,
     pub actions_y: f32,
     pub focused: Place,
+    pub words: Words,
 }
 
 /// A compiled layout, and the instance Home's window shows of it once made.
@@ -195,7 +209,7 @@ struct Shared {
     instance: RefCell<Option<ComponentInstance>>,
     given: RefCell<Given>,
     tiles: Rc<VecModel<Value>>,
-    /// Watches where the instance wants the capsules and where its focused tile stands.
+    /// Watches what the instance tells as [`Placed`].
     placed: ChangeTracker,
 }
 
@@ -213,9 +227,8 @@ impl Embedded {
 
     /// The factory of a `ComponentContainer`: each call makes the layout anew with what was
     /// given last, a tap on its tile `index` calls `activated(index)`, and a tap on its tab
-    /// `index` calls `tab_tapped(index)`. `placed` gets where
-    /// the layout wants the hero's capsules and where its focused tile stands, each time either
-    /// changes. It makes nothing once this layout is dropped.
+    /// `index` calls `tab_tapped(index)`. `placed` gets what the layout tells each time it changes.
+    /// It makes nothing once this layout is dropped.
     pub fn factory(
         &self,
         activated: impl Fn(i32) + 'static,
@@ -247,6 +260,7 @@ impl Embedded {
                             actions_x: length(&instance, "actions-x"),
                             actions_y: length(&instance, "actions-y"),
                             focused: place(&instance, "focused-place"),
+                            words: words(&instance, "hero-words"),
                         })
                 },
                 move |_, &now| placed(now),
@@ -363,22 +377,47 @@ fn finite(number: f64) -> f32 {
     if number.is_finite() { number } else { 0.0 }
 }
 
-/// `Root`'s place `name`, which [`compile`](crate::compile)'s root declares; a length that is no
-/// finite one is 0.
+/// `Root`'s place `name`, which [`compile`](crate::compile)'s root declares.
 fn place(instance: &ComponentInstance, name: &str) -> Place {
     let Ok(Value::Struct(place)) = instance.get_property(name) else {
         return Place::default();
     };
-    let field = |name: &str| match place.get_field(name) {
+    Place {
+        x: field(&place, "x"),
+        y: field(&place, "y"),
+        width: field(&place, "width"),
+        height: field(&place, "height"),
+        radius: field(&place, "radius"),
+    }
+}
+
+/// `Root`'s words `name`, which [`compile`](crate::compile)'s root declares.
+fn words(instance: &ComponentInstance, name: &str) -> Words {
+    let Ok(Value::Struct(words)) = instance.get_property(name) else {
+        return Words::default();
+    };
+    let line = |name: &str| match words.get_field(name) {
+        Some(Value::Struct(line)) => Line {
+            reach: field(line, "reach"),
+            top: field(line, "top"),
+        },
+        _ => Line::default(),
+    };
+    Words {
+        x: field(&words, "x"),
+        kicker: line("kicker"),
+        title: line("title"),
+        tagline: line("tagline"),
+        facts: line("facts"),
+        foot: field(&words, "foot"),
+    }
+}
+
+/// A record's length `name`, in logical pixels; 0 where it is no finite one.
+fn field(record: &Struct, name: &str) -> f32 {
+    match record.get_field(name) {
         Some(Value::Number(number)) => finite(*number),
         _ => 0.0,
-    };
-    Place {
-        x: field("x"),
-        y: field("y"),
-        width: field("width"),
-        height: field("height"),
-        radius: field("radius"),
     }
 }
 
@@ -399,7 +438,7 @@ fn tile(tile: &Tile) -> Value {
         ("running", Value::Bool(tile.running)),
         ("missing", Value::Bool(tile.missing)),
         ("shows-title", Value::Bool(tile.shows_title)),
-        ("title-length", title_length(tile.title_length)),
+        ("foot-shades", shares(&tile.foot_shades)),
         ("icon", Value::Image(tile.icon.clone())),
         ("tint", Value::Brush(Brush::SolidColor(tile.tint))),
         (
@@ -420,13 +459,10 @@ fn cards(cards: CardSize) -> Value {
     Value::EnumerationValue("LayoutCardSize".to_owned(), name.to_owned())
 }
 
-fn title_length(length: TitleLength) -> Value {
-    let name = match length {
-        TitleLength::Short => "short",
-        TitleLength::Medium => "medium",
-        TitleLength::Long => "long",
-    };
-    Value::EnumerationValue("LayoutTitleLength".to_owned(), name.to_owned())
+fn shares(shares: &ModelRc<f32>) -> Value {
+    Value::Model(ModelRc::new(VecModel::from_iter(
+        shares.iter().map(|share| Value::Number(f64::from(share))),
+    )))
 }
 
 fn hero(hero: &Hero) -> Value {

@@ -1,10 +1,10 @@
 id = "shadowplay"
 name = "Schattenspiel"
 badge = "SHADOW"
-version = "1.2.2"
+version = "1.2.3"
 author = "Kidō"
 category = "layout"
-api = "3.1.0"
+api = "3.9.0"
 
 [layout]
 actions = "above"
