@@ -26,12 +26,12 @@ signature = "6cb49e91ec0777fd65cc7cb0f3ca41e2cfb9263407e62dd267ff2d472f6515703a1
 id = "procession"
 name = "Prozession"
 category = "layout"
-api = "3.9.0"
-version = "1.3.1"
+api = "3.10.0"
+version = "1.3.2"
 about = { en = "Home layout: the selected game's cover large on a stage, with store tabs", de = "Startseite: das Cover des gewählten Spiels groß auf einer Bühne, mit Tabs für die Stores" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.3.1.kidouplug"
-sha256 = "6c6bc6f5e3b60ede229f07c668a40b62eb6a966810f1e6d3edfdc144aa42ec11"
-signature = "1144c25895fa7997aaea681d93cf779f77c07f31fccd955b49d531d014ef3cb15e0f69c25b97db01d96aaeff098e818bcf75e1595c367cf831f4efa2eeed7107"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.3.2.kidouplug"
+sha256 = "b722494440669fcca83518b1727756a6680d4fc743b581bdf11ef240d05778f1"
+signature = "9d03b653f09bbaf958d2f3596085048768d119ff4d2428882b7054bb7b124ddf6e0670b11df20961a341b0da8a9983d897ddcb764fb82a5e1c13340f6c4abc0d"
 
 [[plugin]]
 id = "shadowplay"
@@ -48,12 +48,12 @@ signature = "709bb173e23cc66c2e829eedbd6a358b15ab3593f07367f5c5d9753ac9a4f9e6364
 id = "shrine"
 name = "Schrein"
 category = "layout"
-api = "3.9.0"
-version = "1.2.5"
+api = "3.10.0"
+version = "1.2.6"
 about = { en = "Home layout: the pages in a rail at the left, with group tabs", de = "Startseite: die Seiten in einer Leiste links, mit Tabs für Gruppen" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shrine-1.2.5.kidouplug"
-sha256 = "7ca4a3361009c787644d58515bab6f7fa9f6df2e892bc359539e36ffc487a20d"
-signature = "ac8ee221aff9e836f4ead38430d1a3451594460cd4282e73fdddf1ae6b7ffa9500decd3e6fcafee05dfe98958b471ba3269a7cbb87afcb6d7ce05a250fa4b309"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shrine-1.2.6.kidouplug"
+sha256 = "9e4f08e81a5104f7aee800832bca194188cab0bc8e39255d9c46c29e8302be6e"
+signature = "9ebe60a735b6799ecd381093db732668bfb39e82540829031de0eac46f76225522cccf0ec8f07aceede709100407fd54941feafc131c79547d9d7d82a4933a00"
 
 [[plugin]]
 id = "regal"
