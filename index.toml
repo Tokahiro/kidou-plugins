@@ -4,67 +4,67 @@
 id = "moonlight"
 name = "Mondlicht"
 category = "layout"
-api = "3.8.0"
-version = "1.1.7"
+api = "3.9.0"
+version = "1.1.8"
 about = { en = "Home layout: the selected game's large cover in the middle of a still carousel", de = "Startseite: das Cover des gewählten Spiels groß in der Mitte eines ruhigen Karussells" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.7.kidouplug"
-sha256 = "f625b672a29444fe0f840127450b807020836d773cd04814d54ebd5df8262f07"
-signature = "161a54ba5ab0909804d2e2126999ef20ca35465cd95582ee1d4b79bc48e2810bd47ef55821668cf68acc1773939ca7e75f385e472ec9ec275c9a853983b25c01"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/moonlight-1.1.8.kidouplug"
+sha256 = "9877b4b97b25cf8d0c53ac64bb9e37cab5a4de9d008177b12d2f702ac35008d0"
+signature = "f9442c0fe2885cbac179e28a2dfc8b5726e56bea6176a96e73eb185090aa206453a86a953666d7af28f4c12a4b841db8b9976f02ba0d2b2574ca2aa4a1c3d50b"
 
 [[plugin]]
 id = "dreamscape"
 name = "Traumbild"
 category = "layout"
-api = "3.1.0"
-version = "1.2.2"
+api = "3.9.0"
+version = "1.2.3"
 about = { en = "Home layout: a row of large square covers under the game's art", de = "Startseite: eine Reihe großer, quadratischer Cover unter dem Spielbild" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/dreamscape-1.2.2.kidouplug"
-sha256 = "c74545d30934fd358534bf8a8cd39c01e03c1a9caa50a9e07202f3e1f90c17e6"
-signature = "19596175e5b0ecc881a32a2a18f76b64b0dc91585e6bf6aec139ea9964bf78be873382268098cb789998cba336695300264aa1840a9cd38f1d6c56b7fd1b4e02"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/dreamscape-1.2.3.kidouplug"
+sha256 = "8aecdb4a325cd20dfb0cf5f84b99a2f0960f1c4622bfa713fe35b9f7ee8f02de"
+signature = "6cb49e91ec0777fd65cc7cb0f3ca41e2cfb9263407e62dd267ff2d472f6515703a16dfbfb45907b33dc3321f04fc2d20d3fe6ff0ed1e0a7c1baa47cfa983180c"
 
 [[plugin]]
 id = "procession"
 name = "Prozession"
 category = "layout"
-api = "3.8.0"
-version = "1.3.0"
+api = "3.9.0"
+version = "1.3.1"
 about = { en = "Home layout: the selected game's cover large on a stage, with store tabs", de = "Startseite: das Cover des gewählten Spiels groß auf einer Bühne, mit Tabs für die Stores" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.3.0.kidouplug"
-sha256 = "7e818deeda0296efd048add2ab0ad30767aa56000013ce4491f08be6150b61b2"
-signature = "f1ce87ef90c655ca9ddede8b62af07592104e52cb2ecc22bbdcb052d009f15326c2680863599d2c0395dc61241a43cde3d8059914c76221c025ba5557ae9230d"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/procession-1.3.1.kidouplug"
+sha256 = "6c6bc6f5e3b60ede229f07c668a40b62eb6a966810f1e6d3edfdc144aa42ec11"
+signature = "1144c25895fa7997aaea681d93cf779f77c07f31fccd955b49d531d014ef3cb15e0f69c25b97db01d96aaeff098e818bcf75e1595c367cf831f4efa2eeed7107"
 
 [[plugin]]
 id = "shadowplay"
 name = "Schattenspiel"
 category = "layout"
-api = "3.1.0"
-version = "1.2.2"
+api = "3.9.0"
+version = "1.2.3"
 about = { en = "Home layout: the art framed by page lanes at both edges", de = "Startseite: das Spielbild, links und rechts eingerahmt von Seitenbahnen" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shadowplay-1.2.2.kidouplug"
-sha256 = "65dfdac5ec00d323494059ce326f45ac60a219513a659746791bfddb9f79f734"
-signature = "13f0cedd25072fa55775cd90fe5db5094cd9202983613b30eac9f7c083b019828b75c5c37cef9a576fda066c0fe4816b47e5aa3b7554e327223d20b7cb673607"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shadowplay-1.2.3.kidouplug"
+sha256 = "595e7e8f0688a9440de8d56146cc5c228dbec8e6f0d22f30f9ada36579172771"
+signature = "709bb173e23cc66c2e829eedbd6a358b15ab3593f07367f5c5d9753ac9a4f9e636411d37816810ccfb68b876963636cdd6369eac676dea17bf370d90db22fb08"
 
 [[plugin]]
 id = "shrine"
 name = "Schrein"
 category = "layout"
-api = "3.6.0"
-version = "1.2.4"
+api = "3.9.0"
+version = "1.2.5"
 about = { en = "Home layout: the pages in a rail at the left, with group tabs", de = "Startseite: die Seiten in einer Leiste links, mit Tabs für Gruppen" }
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shrine-1.2.4.kidouplug"
-sha256 = "c5073c8f73203670cd0a33d0cc94ce986533b016a7a362249ff7f33e63e0d0e7"
-signature = "dad38e49c3bcf2f464efd54a2a8f27a16f6590ea4e10f3ad226116aef304f8c238cc0232400e1ddbdf693435abbe9d68f60ab6ff9a3fdbac3a9e6ad0c90cc60e"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/shrine-1.2.5.kidouplug"
+sha256 = "7ca4a3361009c787644d58515bab6f7fa9f6df2e892bc359539e36ffc487a20d"
+signature = "ac8ee221aff9e836f4ead38430d1a3451594460cd4282e73fdddf1ae6b7ffa9500decd3e6fcafee05dfe98958b471ba3269a7cbb87afcb6d7ce05a250fa4b309"
 
 [[plugin]]
 id = "regal"
 name = "Regal"
 category = "layout"
 about = { en = "Home layout: the games as boxes on a glass shelf, the selected one turned to the front", de = "Startseite: deine Spiele als Hüllen auf einem Glasregal, die gewählte dreht sich nach vorn" }
-version = "1.0.5"
-api = "3.8.0"
-package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.5.kidouplug"
-sha256 = "6f86bef74465fdd328e4b96cc9bbea7373e4cd3c7d6717642a9f49c385520761"
-signature = "5cf7baa5f4d4e64743b46f48733fe384a012a38b1177a7e0dd0deb32811d3da033817549f5897143fbb5a8d42539bcaa619f2ee5e4b9f619117ca02d3717780b"
+version = "1.0.6"
+api = "3.9.0"
+package = "https://raw.githubusercontent.com/Tokahiro/kidou-plugins/main/packages/regal-1.0.6.kidouplug"
+sha256 = "87c0ee09aee494065abddf267d97d5814a4ca753ac4d611049351ebd6e8dd684"
+signature = "5c358a119f30ed014844b3e0afc677fc62583c71f9b9c1d9ec572c079829088408ae1c5871737adfa3478229690dadb55f2e77d5e679e38574776c95c9732700"
 
 [[plugin]]
 id = "pcgamingwiki"
