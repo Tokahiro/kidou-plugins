@@ -55,10 +55,22 @@ component Fade {
 
 // A cover's shadow at rest, which fades out as the focus ring's own takes over. It lies under the
 // ring, which lies under the cover.
-export component CoverShadow {
+//
+// Slint blurs a shadow anew for each size and radius, and some layouts change both as a cover moves.
+// So each quarter shows that corner of a shadow as large as the next whole `step`: the middles of a
+// shadow's sides look the same at any length, so the four make up the shadow of the cover's size.
+// The radius goes in steps too small to see under the blur, one of them `radius-cover`.
+export component CoverShadow inherits Rectangle {
     in property <LayoutTheme> theme;
     in property <length> radius: root.theme.radius-cover;
     in property <bool> focused;
+
+    property <length> blur: 30 * root.theme.unit;
+    property <length> offset-y: 12 * root.theme.unit;
+    property <length> step: 240 * root.theme.unit;
+    property <length> whole-radius: round(root.radius / (6 * root.theme.unit)) * 6 * root.theme.unit;
+    property <length> whole-width: ceil(root.width / root.step) * root.step;
+    property <length> whole-height: ceil(root.height / root.step) * root.step;
 
     Fade {
         width: 100%;
@@ -66,13 +78,26 @@ export component CoverShadow {
         shown: !root.focused;
         reduced: root.theme.reduced-motion;
 
-        Shadow {
-            width: 100%;
-            height: 100%;
-            radius: root.radius;
-            offset-y: 12 * root.theme.unit;
-            blur: 30 * root.theme.unit;
-            color: #00000099;
+        for quarter in 4: Rectangle {
+            property <bool> right: Math.mod(quarter, 2) == 1;
+            property <bool> foot: quarter > 1;
+
+            x: self.right ? root.width / 2 : -root.blur;
+            y: self.foot ? root.height / 2 : -root.blur;
+            width: root.width / 2 + root.blur;
+            height: root.height / 2 + root.blur + (self.foot ? root.offset-y : 0px);
+            clip: true;
+
+            Shadow {
+                x: (parent.right ? root.width - root.whole-width : 0px) - parent.x;
+                y: (parent.foot ? root.height - root.whole-height : 0px) - parent.y;
+                width: root.whole-width;
+                height: root.whole-height;
+                radius: root.whole-radius;
+                offset-y: root.offset-y;
+                blur: root.blur;
+                color: #00000099;
+            }
         }
     }
 }
