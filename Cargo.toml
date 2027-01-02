@@ -45,13 +45,13 @@ strip = true
 # the layout check uses is named here. Kidō's own build names the same commit: change both
 # together.
 [patch.crates-io]
-i-slint-core = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-i-slint-core-macros = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-i-slint-common = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-i-slint-compiler = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-slint-interpreter = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-i-slint-backend-selector = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-vtable = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-vtable-macro = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-const-field-offset = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
-const-field-offset-macro = { git = "https://github.com/Tokahiro/slint", rev = "a31438c4900b9ddcf9da58aaad3d708e705c7aa1" }
+i-slint-core = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+i-slint-core-macros = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+i-slint-common = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+i-slint-compiler = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+slint-interpreter = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+i-slint-backend-selector = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+vtable = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+vtable-macro = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+const-field-offset = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
+const-field-offset-macro = { git = "https://github.com/Tokahiro/slint", rev = "13a72d30420f0b0a236c5cf6d2bfd2e2802e0b3f" }
