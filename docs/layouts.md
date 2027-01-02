@@ -107,6 +107,10 @@ Give `Cover` the tile's `foot-shades`; `RowCover` does so already.
 A cover of your own reads it so: it holds 25 shares of black, from 0 to 1, one for each 25th of the cover's height from the top, and a name that starts there needs the art that dark from there to the foot.
 It's empty where the art shows the name or there is no art.
 
+Contract 3.10.0 adds `touch` to the theme: the least height of an area that takes a finger, 7.5 mm on a handheld's own screen.
+Center a `TouchArea` of that height on a tab or a button that's drawn smaller, and keep its width within the gaps to its neighbors.
+A layout that reads `touch` says `api = "3.10.0"`.
+
 ## Contract Versions
 
 Until Kidō's first release, the contract may change in any way, also within 3.x.

@@ -49,6 +49,8 @@ const BROUGHT: &[(&str, &[&str])] = &[
     ("3.8.0", &[]),
     // `LayoutTile` and `Cover` also got `foot-shades`, and lost `title-length`.
     ("3.9.0", &["LayoutLine", "LayoutWords"]),
+    // No new name: `LayoutTheme` got `touch`.
+    ("3.10.0", &[]),
 ];
 
 /// The text of each file in the crate's `contract` folder: Home serves every one of them to a

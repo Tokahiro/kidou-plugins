@@ -223,12 +223,12 @@ export component Layout {
             theme: root.theme;
             leading: true;
 
-            // 64 square on the pill, as a finger needs.
+            // As high as a finger needs, and 64 wide on the pill.
             TouchArea {
                 x: parent.pill-x + (parent.pill-width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
                 width: 64 * root.u;
-                height: 64 * root.u;
+                height: root.theme.touch;
                 clicked => {
                     root.tab-tapped(Math.mod(root.tab - 1 + root.tabs.length, root.tabs.length));
                 }
@@ -240,12 +240,12 @@ export component Layout {
             label: name;
             current: index == root.tab;
 
-            // At least 64 square, as a finger needs.
+            // As high as a finger needs, and at least 64 wide.
             TouchArea {
                 x: min(0px, (parent.width - 64 * root.u) / 2);
-                y: (parent.height - 64 * root.u) / 2;
+                y: (parent.height - self.height) / 2;
                 width: max(parent.width, 64 * root.u);
-                height: 64 * root.u;
+                height: root.theme.touch;
                 clicked => {
                     root.tab-tapped(index);
                 }
@@ -255,12 +255,12 @@ export component Layout {
         Shoulder {
             theme: root.theme;
 
-            // 64 square on the pill, as a finger needs.
+            // As high as a finger needs, and 64 wide on the pill.
             TouchArea {
                 x: parent.pill-x + (parent.pill-width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
                 width: 64 * root.u;
-                height: 64 * root.u;
+                height: root.theme.touch;
                 clicked => {
                     root.tab-tapped(Math.mod(root.tab + 1, root.tabs.length));
                 }

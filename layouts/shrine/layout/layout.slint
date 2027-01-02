@@ -43,7 +43,7 @@ global Sizes {
 // A text tab: its name 24/500 in `muted`, the chosen one in `text` with the tab line under its
 // start. While the tabs hold the focus the chosen tab, which is the focused one, grows a little
 // and wears the soft focus ring. Half the gap between two tabs stands at each side, so their hit
-// areas meet, 76 high.
+// areas meet.
 component TextTab inherits Rectangle {
     in property <LayoutTheme> theme;
     in property <string> label;
@@ -274,12 +274,12 @@ export component Layout {
                 theme: root.theme;
                 leading: true;
 
-                // 64 square on the pill, as a finger needs.
+                // As high as a finger needs, and 64 wide on the pill.
                 TouchArea {
                     x: parent.pill-x + (parent.pill-width - self.width) / 2;
                     y: (parent.height - self.height) / 2;
                     width: 64 * root.u;
-                    height: 64 * root.u;
+                    height: root.theme.touch;
                     clicked => {
                         root.tab-tapped(Math.mod(root.tab - 1 + root.tabs.length, root.tabs.length));
                     }
@@ -297,7 +297,7 @@ export component Layout {
                 x: min(0px, (parent.width - 64 * root.u) / 2);
                 y: (parent.height - self.height) / 2;
                 width: max(parent.width, 64 * root.u);
-                height: 76 * root.u;
+                height: root.theme.touch;
                 clicked => {
                     root.tab-tapped(index);
                 }
@@ -310,12 +310,12 @@ export component Layout {
             Shoulder {
                 theme: root.theme;
 
-                // 64 square on the pill, as a finger needs.
+                // As high as a finger needs, and 64 wide on the pill.
                 TouchArea {
                     x: parent.pill-x + (parent.pill-width - self.width) / 2;
                     y: (parent.height - self.height) / 2;
                     width: 64 * root.u;
-                    height: 64 * root.u;
+                    height: root.theme.touch;
                     clicked => {
                         root.tab-tapped(Math.mod(root.tab + 1, root.tabs.length));
                     }

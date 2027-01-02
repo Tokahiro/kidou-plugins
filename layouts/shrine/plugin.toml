@@ -1,10 +1,10 @@
 id = "shrine"
 name = "Schrein"
 badge = "SHRINE"
-version = "1.2.5"
+version = "1.2.6"
 author = "Kidō"
 category = "layout"
-api = "3.9.0"
+api = "3.10.0"
 
 [layout]
 actions = "above"
